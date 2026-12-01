@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hlVan0xuAWqEl52m54jYSjwMyCf2NH6z33+ActCpgzA=' 'sha256-poNcaVmTSxlIlh4an7bPFLzsIrMgj7dn4b8GvKfjBHo=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hlVan0xuAWqEl52m54jYSjwMyCf2NH6z33+ActCpgzA=' 'sha256-Fm4B2mrEt8ZOU7ZuVDw7PvsGErn1WRHCFliiwpVqH0Q=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2060,7 +2060,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1796092763';
+const BUILD='1796106072';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -12955,9 +12955,9 @@ function bfNoteHTML(){
     const where=x.round?'your group':'your round';
     const icon=x.kind==='r'?bfIcon(x.icon):`<span style="color:var(--green-mid);flex:none;display:flex">${BF_BUBBLE.replace('width="15" height="15"','width="34" height="34"')}</span>`;
     const main=x.kind==='r'?`<b>${esc(x.from)}</b> · ${esc(BF_ICON_NAME[x.icon]||'Reaction')}`:`<b>${esc(x.from)}</b>: “${esc(x.text||'')}”`;
-    const sub=x.kind==='r'?`Reacted to ${where}`:x.reply?`Replied to you${x.starter?` on ${esc(x.starter)}'s round`:''}`:`Commented on ${where}`;
+    const sub=x.kind==='r'?`Reacted to ${where}${x.course?' at '+esc(x.course):''}`:'';
     const reply=x.kind==='c'&&x.pid&&x.target?`<button class="bfNoteReply" onclick="bfReply('${bfArg(x.k)}')">REPLY</button>`:'';
-    return `<div class="bfNoteItem">${icon}<span class="bfNoteTxt">${main}<span class="bfNoteSub">${sub}${x.course?' at '+esc(x.course):''}</span></span><span class="bfNoteBtns"><button class="bfNoteOk" onclick="bfAck('${bfArg(x.k)}')">GOT IT</button>${reply}</span></div>`;
+    return `<div class="bfNoteItem">${icon}<span class="bfNoteTxt">${main}${sub?`<span class="bfNoteSub">${sub}</span>`:''}</span><span class="bfNoteBtns"><button class="bfNoteOk" onclick="bfAck('${bfArg(x.k)}')">GOT IT</button>${reply}</span></div>`;
   }).join('')+(list.length>3?`<button class="bfNoteMore" onclick="bfAck('*')">+${list.length-3} more · Clear all</button>`:'');
 }
 let bfChipOpen=false;
