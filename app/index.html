@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hlVan0xuAWqEl52m54jYSjwMyCf2NH6z33+ActCpgzA=' 'sha256-u+ICAis2dx3+f2Alr6DjZ1rsWBnUE7fRAhErYm4Jhak=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hlVan0xuAWqEl52m54jYSjwMyCf2NH6z33+ActCpgzA=' 'sha256-poNcaVmTSxlIlh4an7bPFLzsIrMgj7dn4b8GvKfjBHo=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2060,7 +2060,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1795921555';
+const BUILD='1796092763';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -4186,6 +4186,19 @@ function garminCardHTML(){
 }
 function garminPick(){const g=garminShell();if(!g)return;try{stat('garmin_pick',{had:(g.watches||[]).length});}catch(e){}try{g.pick();}catch(e){}}
 if(typeof window!=='undefined')window.onGarmin=function(){try{if(S&&S.screen==='settings')render();}catch(e){}};
+const watchVerSent=new Set();
+function shellAppVer(){const sh=nativeShell();return sh&&sh.app?String(sh.app).slice(0,24):'';}
+function watchVerReport(w){
+  try{
+    if(!w||!w.kind)return;
+    const kind=String(w.kind).slice(0,12), ver=w.ver==null||w.ver===''?'old':String(w.ver).slice(0,24);
+    if(watchVerSent.has(kind+'|'+ver))return;
+    watchVerSent.add(kind+'|'+ver);
+    const app=shellAppVer();
+    stat('watch_ver',Object.assign({kind,ver},app?{app}:{}));
+  }catch(e){}
+}
+if(typeof window!=='undefined')window.onBTWatch=watchVerReport;
 let shellRoundOn=false,shellWatch=null;
 function shellLiveRound(){try{return !!(nativeShell()&&S.round&&S.round.started&&!isReview());}catch(e){return false;}}
 function shellGpsTick(pos){
@@ -19966,9 +19979,10 @@ setInterval(()=>{
 },60000);
 (function(){
   const r=retentionTouch();
-  stat('open',{ua:(navigator.userAgent.match(/iPhone OS [0-9_]+|Android [0-9.]+/)||[''])[0],
+  stat('open',Object.assign({ua:(navigator.userAgent.match(/iPhone OS [0-9_]+|Android [0-9.]+/)||[''])[0],
     ageDays:r.ageDays, activeDays:r.activeDays, pid:myPid()||'',
-    installed:btMode()==='app'});
+    installed:btMode()==='app'},shellAppVer()?{app:shellAppVer()}:{}));
+  try{const ws=nativeShell()&&nativeShell().watches;if(ws)Object.keys(ws).forEach(k=>watchVerReport(ws[k]));}catch(e){}
   try{
     if(btMode()==='web'){if(!localStorage.getItem('btWebSince'))localStorage.setItem('btWebSince',localDay());}
     else if(!localStorage.getItem('btAppSince')){localStorage.setItem('btAppSince',localDay());
