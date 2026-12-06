@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hlVan0xuAWqEl52m54jYSjwMyCf2NH6z33+ActCpgzA=' 'sha256-Fm4B2mrEt8ZOU7ZuVDw7PvsGErn1WRHCFliiwpVqH0Q=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hlVan0xuAWqEl52m54jYSjwMyCf2NH6z33+ActCpgzA=' 'sha256-pNA54iwXq4+DvafqFyhJDFAmQ0knNVkqrbVJMYENq50=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2060,7 +2060,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1796106072';
+const BUILD='1796534899';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -2691,7 +2691,7 @@ function storeRoomStats(){
   return 'stats'+(q.length-200);
 }
 function lsUsedKB(){try{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length;}return Math.round(n*2/1024);}catch(e){return null;}}
-function set(fn){fn();if(propBusy)return;try{bankFreeze();}catch(e){}stampChanges();save();syncPush();render();}
+function set(fn){fn();try{scrTieAll();}catch(e){}if(propBusy)return;try{bankFreeze();}catch(e){}stampChanges();save();syncPush();render();}
 function applyTheme(){
   document.documentElement.classList.toggle('light',S.theme==='light');
   const m=document.querySelector('meta[name=theme-color]');
@@ -3029,6 +3029,7 @@ function applyOp(k,v,defer){
       merged.cfts=(base.cfts||[0,0,0,0]).slice();
       const octs=other.cfts||[0,0,0,0];
       for(let p=0;p<4;p++){if(Math.abs(octs[p]||0)>Math.abs(merged.cfts[p]||0))merged.cfts[p]=octs[p];}
+      try{scrTie(merged,i);}catch(e){}
       if(!merged.confirmed&&other.confirmed&&!merged.cfts.some(x=>x<0))merged.confirmed=true;
       if(!merged.confirmed&&S.round.started){
         try{if(actIdx().every(q=>(merged.cfts[q]||0)>0))merged.confirmed=true;}catch(e){}
@@ -5836,13 +5837,37 @@ function scrambleStrokes(){
   return tch.map(c=>Math.max(0,c-m));
 }
 function scrambleDots(k,h){return strokesOn(S.course,scrambleStrokes()[k],h,hcpKindLive());}
+function scrTeamsOn(h,force){
+  try{if(!S.round||!stackHas('scramble')||sinceSkip('scramble',h))return null;
+    if(!force&&typeof isReview==='function'&&isReview())return null;
+    const T=scrambleTeams().filter(t=>t&&t.length>1);return T.length?T:null;}catch(e){return null;}
+}
+function scrTeamOf(h,i){const T=scrTeamsOn(h);return T?(T.find(t=>t.includes(i))||null):null;}
+function scrTie(rec,h,force){
+  const T=scrTeamsOn(h,force);if(!T||!rec)return false;
+  let ch=false;const top=(t,a,f)=>t.reduce((b,i)=>f(a[i])>f(a[b])?i:b,t[0]);
+  if(!rec.gross)rec.gross=[null,null,null,null];
+  T.forEach(t=>{
+    if(rec.gts){const s=top(t,rec.gts,x=>+x||0);
+      if((rec.gts[s]||0)>0)t.forEach(j=>{if(j!==s&&(rec.gross[j]!==rec.gross[s]||(rec.gts[j]||0)!==rec.gts[s])){rec.gross[j]=rec.gross[s];rec.gts[j]=rec.gts[s];ch=true;}});}
+    if(rec.cfts){const s=top(t,rec.cfts,x=>Math.abs(+x||0));
+      if(rec.cfts[s])t.forEach(j=>{if(j!==s&&rec.cfts[j]!==rec.cfts[s]){rec.cfts[j]=rec.cfts[s];ch=true;}});}
+    if(rec.sts&&rec.stats){const s=top(t,rec.sts,x=>+x||0);
+      if((rec.sts[s]||0)>0)t.forEach(j=>{if(j===s||(rec.sts[j]||0)===rec.sts[s])return;
+        Object.keys(rec.stats).forEach(k=>{const a=rec.stats[k];if(Array.isArray(a))a[j]=a[s];});rec.sts[j]=rec.sts[s];ch=true;});}
+    if(rec.puttSkip&&t.some(j=>rec.puttSkip[j]))t.forEach(j=>{if(!rec.puttSkip[j]){rec.puttSkip[j]=1;ch=true;}});
+  });
+  return ch;
+}
+function scrTieAll(){try{if(!S.round||!S.round.holes||!stackHas('scramble'))return;S.round.holes.forEach((r,h)=>{if(r)scrTie(r,h);});}catch(e){}}
+function scrRep(t,h){try{const mi=myPlayerIdx();if(t.includes(mi))return mi;const m=myRows(h);return t.find(i=>m.includes(i))??t[0];}catch(e){return t[0];}}
 function computeScramble(){
   const T=scrambleTeams(),capt=T.map(t=>t[0]);
   const ledgers={net:[0,0,0,0],gross:[0,0,0,0]},par={net:[0,0,0,0],gross:[0,0,0,0]};
   for(const h of playOrder()){cfgHole(h);
     const rec=S.round.holes[h];if(!rec.confirmed||sinceSkip('scramble',h))continue;
     T.forEach((t,k)=>{
-      const g=rec.gross[capt[k]];if(g==null)return;
+      const g=rec.gross[capt[k]]??t.map(i=>rec.gross[i]).find(x=>x!=null);if(g==null)return;
       const p=S.course.holes[h].par;
       [['gross',g],['net',g-scrambleDots(k,h)]].forEach(([L,sc])=>t.forEach(i=>{ledgers[L][i]+=sc;par[L][i]+=p;}));
     });
@@ -7346,10 +7371,10 @@ function mapConfirm(){
     commitStage(h,[mi]);
     if(!rec.gts)rec.gts=[0,0,0,0];
     if(rec.gross[mi]==null){rec.gross[mi]=par;rec.gts[mi]=Date.now();}
+    if(groupShare()){if(!rec.cfts)rec.cfts=[0,0,0,0];rec.cfts[mi]=stampAfter(rec.cfts[mi]);cbyStamp(rec,h,[mi]);}
+    scrTie(rec,h);
     pend=typedRows(h);
     if(groupShare()){
-      if(!rec.cfts)rec.cfts=[0,0,0,0];
-      rec.cfts[mi]=stampAfter(rec.cfts[mi]);cbyStamp(rec,h,[mi]);
       if(!rec.confirmed&&actIdx().every(i=>rec.cfts[i]>0)){rec.confirmed=true;closed=true;}
     }else if(!rec.confirmed&&!pend.length&&actIdx().every(i=>rec.gross[i]!=null)){
       rec.confirmed=true;closed=true;
@@ -7375,7 +7400,11 @@ let typedAsk=null;
 function typedRows(h){
   const rec=S.round.holes[h],mi=myPlayerIdx();if(!rec)return [];
   const rows=(groupShare()?myRows(h).concat(extraMine(h)):cardIdx()).filter((i,k,a)=>i!==mi&&a.indexOf(i)===k);
-  return rows.filter(i=>groupShare()?!(((rec.cfts||[])[i]||0)>0):!((((rec.gts||[])[i])||0)>2));
+  const due=rows.filter(i=>groupShare()?!(((rec.cfts||[])[i]||0)>0):!((((rec.gts||[])[i])||0)>2));
+  const T=scrTeamsOn(h);if(!T)return due;
+  return due.filter(i=>{const t=T.find(x=>x.includes(i));if(!t)return true;if(t.includes(mi))return false;
+    if(t.some(j=>j!==i&&(groupShare()?(((rec.cfts||[])[j]||0)>0):((((rec.gts||[])[j])||0)>2))))return false;
+    return t.find(j=>due.includes(j))===i;});
 }
 function typedPuttsOn(i,h){return puttsOn(i)||sideSeat('junk',i,h)||sideSeat('snake',i,h);}
 function openTypedAsk(h,rows,then){
@@ -7419,6 +7448,9 @@ function typedDone(){
     if(groupShare()){
       if(!rec.cfts)rec.cfts=[0,0,0,0];
       a.rows.forEach(i=>{rec.cfts[i]=stampAfter(rec.cfts[i]);});
+    }
+    scrTie(rec,a.h);
+    if(groupShare()){
       if(!rec.confirmed&&actIdx().every(i=>rec.cfts[i]>0)){rec.confirmed=true;closed=true;}
     }else if(!rec.confirmed&&actIdx().every(i=>rec.gross[i]!=null)&&!typedRows(a.h).length){rec.confirmed=true;closed=true;}
     mapAfterScore(a.h);
@@ -9717,12 +9749,16 @@ function paintParAsk(){
 }
 let puttAsk=null;
 function puttsOn(i){return !!trackOf(i).putts;}
-function puttsDue(h){
+function puttsDue(h,owed){
   if(!S.round.started||isReview())return [];
   const rec=S.round.holes[h]; if(!rec)return [];
   const done=(rec.stats&&rec.stats.putts)||[];
   const skip=rec.puttSkip||[];
-  const rows=groupShare()?[mySeatIdx()].filter(i=>i>=0):myRows(h);
+  let rows=groupShare()?[mySeatIdx()].filter(i=>i>=0):myRows(h);
+  const T=scrTeamsOn(h);
+  if(T){if(owed&&groupShare())return [];
+    rows=rows.filter(i=>{const t=T.find(x=>x.includes(i));if(!t)return true;
+      if(t.some(j=>done[j]>0||skip[j]))return false;return scrRep(t,h)===i||!t.includes(myPlayerIdx())&&t.find(j=>rows.includes(j))===i;});}
   return rows.filter(i=>(puttsOn(i)||sideSeat('junk',i,h)||sideSeat('snake',i,h))&&rec.gross[i]!=null&&!(done[i]>0)&&!skip[i]);
 }
 function sideSeat(g,i,h){try{return stackHas(g)&&!sinceSkip(g,h)&&gameSeats(g).includes(i);}catch(e){return false;}}
@@ -9735,7 +9771,7 @@ function askPuttsOwed(){
       const mineIn=r.confirmed||(r.cfts&&r.cfts[mi]>0);
       if(!mineIn)continue;
       const by=cbyNote(h);
-      if(puttsDue(h).length){askPutts(h,()=>{setTimeout(askPuttsOwed,0);});if(puttAsk&&by){puttAsk.by=by;paintPuttAsk();}return true;}
+      if(puttsDue(h,true).length){askPutts(h,()=>{setTimeout(askPuttsOwed,0);});if(puttAsk&&by){puttAsk.by=by;paintPuttAsk();}return true;}
       if(by){byAsk=Object.assign({h},by);paintByAsk();return true;}
     }
   }catch(e){}
@@ -9838,6 +9874,7 @@ function byAnswer(fix){
 }
 function puttPersist(fn){
   try{fn();}catch(e){}
+  try{scrTieAll();}catch(e){}
   stampChanges();save();syncPush();
   if(S.screen!=='map')render();
 }
@@ -13301,6 +13338,7 @@ function roundStatsCardHTML(act,holes,course,shotMap,players,title){
   return `<div class="card"><h2>${title||'Round stats'}</h2>${blocks}
     <div class="tiny mt" style="opacity:.75">Putts, fairways and greens only show for players who tracked them.</div></div>`;
 }
+function shotByName(pk,players){if(pk==null||pk==='_legacy')return '';const p=(players||[]).find(q=>q&&(q.pid===pk||q.ownerDev===pk));return p?esc(String(p.name||'').split(' ')[0]):'';}
 function trackedShotsCardHTML(shotMap,players,course,holes){
   const shots=flatShots(shotMap);
   if(!shots.length)return '';
@@ -13313,7 +13351,7 @@ function trackedShotsCardHTML(shotMap,players,course,holes){
       <span><b class="num">${h+1}</b> <span class="tiny">par ${par}</span></span>
       <span class="tiny" style="flex:none">📍${hs.length}${bfHole===h?' ▾':''}</span></div>
     ${bfHole===h?`<div style="background:var(--bg);border-radius:10px;padding:8px 10px;margin:4px 0">
-      ${hs.map(x=>`<div class="tiny">${esc(x.club||'shot')} — ${ydDisp(x.yds)}${uLbl()}</div>`).join('')}
+      ${hs.map(x=>`<div class="tiny">${esc(x.club||'shot')} — ${ydDisp(x.yds)}${uLbl()}${shotByName(x.pk,players)?` <span class="muted">· ${shotByName(x.pk,players)}</span>`:''}</div>`).join('')}
       <div id="bfmap" style="height:210px;border-radius:8px;margin-top:6px;cursor:pointer" title="Open full screen"></div>
       <div class="tiny" style="text-align:center;margin-top:4px;color:var(--elec)">tap the map to open it full screen</div></div>`:''}`;
   }).join('');
@@ -17219,7 +17257,7 @@ function prefillNines(h){
   if(!r.gts)r.gts=[0,0,0,0];
   const fill=i=>{r.gts[i]=r.gts[i]||1;return par;};
   if(gameOn()==='scramble'){
-    const capt=scrambleTeams().map(t=>t[0]);
+    const capt=scrambleTeams().map(t=>scrRep(t,h));
     r.gross=r.gross.map((g,i)=>(capt.includes(i)&&g==null)?fill(i):g);
     return;
   }
@@ -17431,7 +17469,7 @@ function commitStage(h,rows){const rec=S.round.holes[h],m=stageMap();
     if(k in m){rec.gross[i]=m[k];if(!rec.gts)rec.gts=[0,0,0,0];rec.gts[i]=stampAfter(rec.gts[i]);delete m[k];}});}
 function clearStage(){S.stage={at:0,v:{}};}
 function chScore(i,d){reviewTouch();
-  if(isReview()){set(()=>{const r=S.round.holes[S.round.cur];const v=(r.gross[i]??S.course.holes[S.round.cur].par)+d;r.gross[i]=Math.min(15,Math.max(1,v));if(!r.gts)r.gts=[0,0,0,0];r.gts[i]=stampAfter(r.gts[i]);r.rv=Date.now();r.rvBy=String((S.me&&S.me.name)||'').slice(0,24);});return;}
+  if(isReview()){set(()=>{const r=S.round.holes[S.round.cur];const v=(r.gross[i]??S.course.holes[S.round.cur].par)+d;r.gross[i]=Math.min(15,Math.max(1,v));if(!r.gts)r.gts=[0,0,0,0];r.gts[i]=stampAfter(r.gts[i]);r.rv=Date.now();r.rvBy=String((S.me&&S.me.name)||'').slice(0,24);try{scrTie(r,S.round.cur,true);}catch(e){}});return;}
   if(closedHoleNote(S.round.cur))return;
   stageScore(S.round.cur,i,d);render();}
 function ctpScored(){
@@ -17926,7 +17964,7 @@ function confirmHole(card){
   if(card!==true){wristConfirm();return;}
   const h=S.round.cur;
   if(wolfPickGate(h,()=>confirmHole(true)))return;reviewTouch();
-  if(holeAnswerOpen(h)){btAsksSync();if(!hamAsk&&!pressAsk&&S.screen!=='hole')set(()=>{S.screen='hole';});return;}{const gp=bankOrderGate(h);if(gp!=null){jumpHole(gp);return;}}if(greensIsMode(h))greensConsumeTarget();const back={h,screen:S.screen,rows:cardIdx(),endAsk};set(()=>{const rec=S.round.holes[h],before=(rec.gross||[]).slice(),had=(rec.cfts||[]).slice();commitStage(h,cardIdx());cbyStamp(rec,h,cardIdx(),before,had);if(groupShare()){if(!rec.cfts)rec.cfts=[0,0,0,0];cardIdx().forEach(i=>{if(rec.gross[i]!=null)rec.cfts[i]=stampAfter(rec.cfts[i]);});}rec.confirmed=true;if(!isReview())advanceToNext();});maybeBroadcastRound();confirmBack=back;askPutts(h,()=>showSplash(h,true));try{setTimeout(()=>chalCheerCheck(false),900);}catch(e){}try{bfHoleDoneTick();bfInboxPoll(true);}catch(e){}}
+  if(holeAnswerOpen(h)){btAsksSync();if(!hamAsk&&!pressAsk&&S.screen!=='hole')set(()=>{S.screen='hole';});return;}{const gp=bankOrderGate(h);if(gp!=null){jumpHole(gp);return;}}if(greensIsMode(h))greensConsumeTarget();const back={h,screen:S.screen,rows:cardIdx(),endAsk};set(()=>{const rec=S.round.holes[h],before=(rec.gross||[]).slice(),had=(rec.cfts||[]).slice();commitStage(h,cardIdx());cbyStamp(rec,h,cardIdx(),before,had);if(groupShare()){if(!rec.cfts)rec.cfts=[0,0,0,0];cardIdx().forEach(i=>{if(rec.gross[i]!=null)rec.cfts[i]=stampAfter(rec.cfts[i]);});}scrTie(rec,h);rec.confirmed=true;if(!isReview())advanceToNext();});maybeBroadcastRound();confirmBack=back;askPutts(h,()=>showSplash(h,true));try{setTimeout(()=>chalCheerCheck(false),900);}catch(e){}try{bfHoleDoneTick();bfInboxPoll(true);}catch(e){}}
 let wristWait=null,wristWaitT=0;
 function wristWaitStart(h){wristWait={h,at:Date.now()};if(!wristWaitT)wristWaitT=setInterval(wristWaitTick,1000);}
 function wristWaitTick(){
@@ -17951,10 +17989,10 @@ function wristConfirm(){
     commitStage(h,[mi]);
     if(!rec.gts)rec.gts=[0,0,0,0];
     if(rec.gross[mi]==null){rec.gross[mi]=par;rec.gts[mi]=Date.now();}
+    if(groupShare()){if(!rec.cfts)rec.cfts=[0,0,0,0];rec.cfts[mi]=stampAfter(rec.cfts[mi]);cbyStamp(rec,h,[mi]);}
+    scrTie(rec,h);
     pend=typedRows(h);
     if(groupShare()){
-      if(!rec.cfts)rec.cfts=[0,0,0,0];
-      rec.cfts[mi]=stampAfter(rec.cfts[mi]);cbyStamp(rec,h,[mi]);
       if(!rec.confirmed&&actIdx().every(i=>rec.cfts[i]>0)){rec.confirmed=true;closed=true;}
     }else if(!rec.confirmed&&!pend.length&&actIdx().every(i=>rec.gross[i]!=null)){rec.confirmed=true;closed=true;}
     if(!pend.length)mapAfterScore(h);
@@ -18408,6 +18446,7 @@ function confirmMine(){
     if(!rec.cfts)rec.cfts=[0,0,0,0];
     myRows(h).concat(extraMine(h)).forEach(i=>{if(rec.gross[i]!=null){rec.cfts[i]=stampAfter(rec.cfts[i]);back.rows.push(i);}});
     cbyStamp(rec,h,back.rows,before,had);
+    scrTie(rec,h);
     if(!rec.confirmed&&actIdx().every(i=>rec.cfts[i]>0)){rec.confirmed=true;closed=true;}
     if(!isReview())advanceToNext();
   });
@@ -18611,7 +18650,7 @@ function vHoleVegas(){
 
 function vHoleScramble(){
   const h=S.round.cur, hole=S.course.holes[h], rec=S.round.holes[h];
-  const T=scrambleTeams(), capt=T.map(t=>t[0]);
+  const T=scrambleTeams(), capt=T.map(t=>scrRep(t,h));
   const holeNav=holeNavHTML();
   const rows=T.map((t,k)=>{
     const g=stagedG(rec,h,capt[k]), d=scrambleDots(k,h);
@@ -18892,8 +18931,9 @@ function chalApplyTrackers(){
   return true;
 }
 
+function chalScramble(){try{return stackHas('scramble')||entryScramble({config:S.config,round:S.round});}catch(e){return false;}}
 function chalResults(){
-  const i=myPlayerIdx(); if(i<0||!S.round.started)return [];
+  const i=myPlayerIdx(); if(i<0||!S.round.started||chalScramble())return [];
   const R=S.round.holes,hs=S.course.holes;
   const done=playOrder().filter(h=>R[h]&&R[h].confirmed);
   if(!done.length)return [];
@@ -18930,7 +18970,7 @@ function chalResults(){
 
 let chalUI=null;
 function chalPromptDue(){
-  return !S.chalAsked && roundComplete() && !chalOn().length;
+  return !S.chalAsked && roundComplete() && !chalOn().length && !chalScramble();
 }
 function chalBump(k,dir){
   const d=CHAL_DEF(k);
@@ -19032,7 +19072,7 @@ function chalBeatenBlockHTML(groups){
       <div>${g.list.map(chalChipHTML).join(' ')}</div></div>`).join('')}</div>`;
 }
 function histChalHTML(e){
-  try{const r=(e&&e.round)||{};
+  try{if(entryScramble(e))return '';const r=(e&&e.round)||{};
     return chalBeatenBlockHTML(chalFreshen(chalBeatenGroups(r.cheers,r.chalSnap,S.me),r.holes,e.courseSnap||S.courses.find(c=>c&&c.id===e.courseId),e.playersSnap));
   }catch(err){return '';}
 }
