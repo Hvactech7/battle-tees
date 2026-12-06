@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hlVan0xuAWqEl52m54jYSjwMyCf2NH6z33+ActCpgzA=' 'sha256-pNA54iwXq4+DvafqFyhJDFAmQ0knNVkqrbVJMYENq50=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-hlVan0xuAWqEl52m54jYSjwMyCf2NH6z33+ActCpgzA=' 'sha256-RTO7RUBZV3h+BBKnYZSZsxHokFToCbReGijVTNw22tI=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -251,6 +251,7 @@
   .bfcmBtns{display:flex;gap:8px;margin-top:10px}
   .bfcmBtns .ghost{flex:1}
   .bfcmBtns .big{flex:2;margin:0}
+  .bfcmBtns [hidden]{display:none}
   .bfph{display:block;margin-top:6px;width:100%;max-width:260px;aspect-ratio:4/3;padding:0;border-radius:9px;border:1px solid #2a3448;background:#0b111c;color:#8d99ad;font:600 13px Inter,sans-serif;overflow:hidden}
   .bfph img{width:100%;height:100%;object-fit:cover;display:block}
   .bfcmPriv{font-size:12px;color:var(--gold,#e8c552);margin-left:6px}
@@ -2060,7 +2061,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1796534899';
+const BUILD='1796539055';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -12556,13 +12557,19 @@ function bfCmReplyTo(pid,name){
   c.replyTo=pid;c.replyName=name;
   const to=document.getElementById('bfcmTo'),ta=document.getElementById('bfcmText');
   if(to){to.innerHTML=`Replying to <b>${esc(name)}</b> <button class="linkish" aria-label="Not a reply" onclick="bfCmReplyClear()">✕</button>`;to.hidden=false;}
+  bfCmWriteShow(true);
   if(ta){ta.placeholder='Reply to '+name;try{ta.focus();}catch(e){}}
+}
+function bfCmWriteShow(on){
+  const w=document.getElementById('bfcmWrite'),b=document.getElementById('bfcmSendBtn');
+  if(w)w.hidden=!on;if(b)b.hidden=!on;
 }
 function bfCmReplyClear(){
   const c=bfCm;if(!c)return;
   c.replyTo='';c.replyName='';
   const to=document.getElementById('bfcmTo'),ta=document.getElementById('bfcmText');
   if(to){to.hidden=true;to.innerHTML='';}
+  if(c.t===myPid()){bfCmWriteShow(false);try{if(c.photo)bfPhClear();}catch(e){}if(ta)ta.value='';bfCmErr('');try{bfCmInput();}catch(e){}return;}
   if(ta)ta.placeholder='Say something to '+(c.t==='round'?'everyone':bfWhoFor(c.code,c.t));
 }
 function bfCmPaint(scroll){const el=document.getElementById('bfcmList');if(!el)return;el.innerHTML=bfCmListHTML();if(scroll)el.scrollTop=el.scrollHeight;}
@@ -12586,12 +12593,14 @@ function openBfComments(code,t,rp){
       <button class="big" onclick="bfCmRulesOk()">OK, post it</button><button class="ghost mt" style="width:100%" onclick="bfCmRules(false)">Cancel</button></div>
     <div id="bfcmCompose">
       <div id="bfcmTo" class="bfcmTo" hidden></div>
+      <div id="bfcmWrite"${own&&!rp?' hidden':''}>
       ${/^n:/.test(t)?'':`<div class="bfcmPhRow"><button class="ghost" onclick="bfPhPick()">📷 Photo</button><img id="bfcmPhPrev" class="bfcmPhPrev" alt="Photo to send" hidden><button id="bfcmPhX" class="linkish" hidden onclick="bfPhClear()">Remove</button><span id="bfcmPhMsg" class="tiny"></span></div>
       <input type="file" id="bfcmPhFile" accept="image/*" hidden onchange="bfPhPicked(this)">`}
       <label for="bfcmText" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Comment</label>
-      <textarea id="bfcmText" class="bfcmText" maxlength="140" rows="2" placeholder="${rp?'Reply to '+who:own?'Tap Reply on a message to answer it':priv?'Message '+who:'Say something to '+(t==='round'?'everyone':who)}" oninput="bfCmInput()"></textarea>
+      <textarea id="bfcmText" class="bfcmText" maxlength="140" rows="2" placeholder="${rp?'Reply to '+who:own?'Reply':priv?'Message '+who:'Say something to '+(t==='round'?'everyone':who)}" oninput="bfCmInput()"></textarea>
       <div class="bfcmMeta"><span id="bfcmErr" class="bfcmErr"></span><span id="bfcmCount">0/140</span></div>
-      <div class="bfcmBtns"><button class="ghost" onclick="closeBfComments()">Close</button><button class="big" onclick="bfCmSend()">Send</button></div>
+      </div>
+      <div class="bfcmBtns"><button class="ghost" onclick="closeBfComments()">Close</button><button class="big" id="bfcmSendBtn"${own&&!rp?' hidden':''} onclick="bfCmSend()">Send</button></div>
     </div></div>`;
   document.body.appendChild(d);
   if(rp)try{document.getElementById('bfcmText').focus();}catch(e){}
