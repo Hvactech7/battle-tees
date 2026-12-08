@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-spENVkwcFIR0hpx/8vf+tqFJycGaJFT8DlfBw5kcc3Q=' 'sha256-6z/Y/z5UaCh+rxwzCs645eobu/KeMiy0JGUvxCy/gbc=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-spENVkwcFIR0hpx/8vf+tqFJycGaJFT8DlfBw5kcc3Q=' 'sha256-zveVa4mTmGMcHjaFugL9lk3kWtC42yNusmKtFE6g0LE=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2099,7 +2099,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1796703961';
+const BUILD='1796706983';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -5907,6 +5907,7 @@ function scrTeamsOn(h,force){
     if(!force&&typeof isReview==='function'&&isReview())return null;
     const T=scrambleTeams().filter(t=>t&&t.length>1);return T.length?T:null;}catch(e){return null;}
 }
+function parStamp(h,i){try{return (groupShare()&&scrTeamOf(h,i))?1:Date.now();}catch(e){return Date.now();}}
 function scrTeamOf(h,i){const T=scrTeamsOn(h);return T?(T.find(t=>t.includes(i))||null):null;}
 function scrTie(rec,h,force){
   const T=scrTeamsOn(h,force);if(!T||!rec)return false;
@@ -7435,7 +7436,7 @@ function mapConfirm(){
     const mi=myPlayerIdx(),par=(S.course.holes[h]||{par:4}).par;
     commitStage(h,[mi]);
     if(!rec.gts)rec.gts=[0,0,0,0];
-    if(rec.gross[mi]==null){rec.gross[mi]=par;rec.gts[mi]=Date.now();}
+    if(rec.gross[mi]==null){rec.gross[mi]=par;rec.gts[mi]=parStamp(h,mi);}
     if(groupShare()){if(!rec.cfts)rec.cfts=[0,0,0,0];rec.cfts[mi]=stampAfter(rec.cfts[mi]);cbyStamp(rec,h,[mi]);}
     scrTie(rec,h);
     pend=typedRows(h);
@@ -12836,6 +12837,7 @@ function openBfComments(code,t,rp){
       if(r.friend===false){const cp=document.getElementById('bfcmCompose');if(cp)cp.hidden=true;bfCm.note=`Messages are for Battle friends only. You and ${bfWhoFor(code,t)} both need each other switched on as Battle friends.`;}
       if(/^n:/.test(t)){const cp=document.getElementById('bfcmCompose');if(cp)cp.hidden=true;bfCm.note=`${bfWhoFor(code,t)} doesn't have Battle Tees set up, so a message can't reach them.`;}
       bfPhLoad(bfCm.list.filter(x=>x&&x.photo).map(x=>+x.id));
+      bfAckListed(bfCm.list);
     }else bfCm.list='offline';
     bfCmPaint(true);
   }).catch(()=>{if(bfCm&&bfCm.code===code){bfCm.list='offline';bfCmPaint();}});
@@ -13195,6 +13197,16 @@ function bfInboxPoll(force){
       if(bfInboxAgain){bfInboxAgain=false;bfInboxPoll(true);}
     }).catch(()=>{bfInboxBusy=false;bfInboxFail();});
   }catch(e){bfInboxBusy=false;}
+}
+function bfAckListed(list){
+  try{
+    const ids=new Set((list||[]).filter(x=>x&&!x.mine&&x.id!=null).map(x=>'c:'+x.id));
+    const keys=bfInbox.filter(x=>x.kind==='c'&&ids.has(x.k)).map(x=>x.k);
+    if(!keys.length)return;
+    keys.forEach(k=>bfAckedLocal.add(k));
+    bfInbox=bfInbox.filter(x=>!keys.includes(x.k));bfNotePaint();
+    relayBattle({op:'ack',pid:myPid(),keys}).catch(()=>{});
+  }catch(e){}
 }
 function bfAckThread(code,t){
   const keys=bfInbox.filter(x=>x.kind==='c'&&x.code===code&&x.target===t).map(x=>x.k);
@@ -16623,6 +16635,7 @@ function altFirstDue(again){
     return T.every(t=>t.every(named));
   }catch(e){return false;}
 }
+function altAskOpen(){try{return !!altAsk&&altFirstDue();}catch(e){return false;}}
 function maybeAskAltFirst(){if(altAsk||!altFirstDue())return;altAsk=true;render();}
 function setAltFirst(i){set(()=>{const c=S.config.scramble;const t=scrambleTeams().find(x=>x.includes(i))||[i];
   c.altFirst=(c.altFirst||[]).filter(j=>!t.includes(j)).concat([i]);});}
@@ -18257,7 +18270,7 @@ function wristWaitStart(h){wristWait={h,at:Date.now()};if(!wristWaitT)wristWaitT
 function wristWaitTick(){
   const w=wristWait,R=S.round,stop=()=>{wristWait=null;clearInterval(wristWaitT);wristWaitT=0;};
   if(!w||!R||!R.started||R.cur!==w.h||!R.holes[w.h]||R.holes[w.h].confirmed||Date.now()-w.at>30*60000){stop();return;}
-  if(holeAnswerOpen(w.h))return;
+  if(holeAnswerOpen(w.h)||altAskOpen())return;
   stop();wristConfirm();
 }
 function wristConfirm(){
@@ -18266,6 +18279,7 @@ function wristConfirm(){
   if(wolfPickGate(h,wristConfirm))return;
   if(bbbAskGate(h,wristConfirm))return;
   if(holeAnswerOpen(h)){btAsksSync();wristWaitStart(h);return;}
+  if(altAskOpen()){wristWaitStart(h);return;}
   {const gp=bankOrderGate(h);if(gp!=null){jumpHole(gp);return;}}
   if(greensIsMode(h))greensConsumeTarget();
   let closed=false,pend=[];
@@ -18275,7 +18289,7 @@ function wristConfirm(){
     const mi=myPlayerIdx(),par=(S.course.holes[h]||{par:4}).par;
     commitStage(h,[mi]);
     if(!rec.gts)rec.gts=[0,0,0,0];
-    if(rec.gross[mi]==null){rec.gross[mi]=par;rec.gts[mi]=Date.now();}
+    if(rec.gross[mi]==null){rec.gross[mi]=par;rec.gts[mi]=parStamp(h,mi);}
     if(groupShare()){if(!rec.cfts)rec.cfts=[0,0,0,0];rec.cfts[mi]=stampAfter(rec.cfts[mi]);cbyStamp(rec,h,[mi]);}
     scrTie(rec,h);
     pend=typedRows(h);
