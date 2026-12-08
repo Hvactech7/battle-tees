@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-LnaWmv12iq1KS24GLNxPiqxwnhk1kIN+zjxvHRoBikc=' 'sha256-J/xYgvirEz8ihWEZ6xOT+jg+sQ6vOJG0X9Gb1ftM8aw=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-LnaWmv12iq1KS24GLNxPiqxwnhk1kIN+zjxvHRoBikc=' 'sha256-V6CMpU8IwPSJyjmyaH1J+alejLA8q35F2Rm1ORgIzBQ=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2135,7 +2135,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1796755237';
+const BUILD='1796762255';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -9651,9 +9651,7 @@ function greadDraw(cv,d,texPx){
     }
   }
   oc.putImageData(img,0,0);
-  let ring=d.o.map(([x,y])=>[x,y]);
-  for(let k=0;k<4;k++){const nx=[];for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];
-    nx.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}ring=nx;}
+  const ring=greadRing(d);
   const outline=()=>{ctx.beginPath();ring.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](x*px,y*px));ctx.closePath();};
   ctx.save();outline();ctx.clip();ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,W*px,H*px);ctx.restore();
   const every=Math.max(2,Math.round(2/d.cell));
@@ -9683,6 +9681,19 @@ function greadDraw(cv,d,texPx){
   outline();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
 }
 let greadExagI=1,gread3=null,gread3Cont=0;
+function greadRing(d){let ring=d.o.map(([x,y])=>[x,y]);
+  for(let k=0;k<4;k++){const nx=[];for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];
+    nx.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}ring=nx;}
+  return ring;}
+function greadWallGeom(ring,W,H,cell,zAt,Y0){
+  const n=ring.length;let cx=0,cy=0;ring.forEach(([x,y])=>{cx+=x;cy+=y;});cx/=n;cy/=n;
+  const nor=ring.map((p,i)=>{const a=ring[(i+n-1)%n],b=ring[(i+1)%n];let tx=b[0]-a[0],ty=b[1]-a[1];const l=Math.hypot(tx,ty)||1;return [ty/l,-tx/l];});
+  let out=0;ring.forEach((p,i)=>{out+=nor[i][0]*(p[0]-cx)+nor[i][1]*(p[1]-cy);});
+  const sg=out<0?-1:1,V=new Float32Array((n+1)*2*9);
+  for(let k=0;k<=n;k++){const i=k%n,[x,y]=ring[i],nx=nor[i][0]*sg,nz=nor[i][1]*sg,X=(x-W/2)*cell,Z=(y-H/2)*cell,top=zAt(x,y);
+    V.set([X,Math.max(top,Y0),Z,nx,0,nz,x/W,y/H,1],k*18);V.set([X,Y0,Z,nx,0,nz,x/W,y/H,0],k*18+9);}
+  return V;}
+function greadEnds(ring){let f=ring[0],b=ring[0];ring.forEach(p=>{if(p[1]>f[1])f=p;if(p[1]<b[1])b=p;});return {front:f,back:b};}
 function greadSetView(v){S.greadView=v==='3d'?'3d':'';greadExagI=1;try{save();}catch(e){}greadPaint();
   try{stat('green_view',{v:S.greadView||'2d'});}catch(e){}}
 function greadExagNext(){greadExagI=(greadExagI+1)%3;greadPaint();}
@@ -9739,8 +9750,9 @@ function gread3dDraw(cv,d,ex){
   const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s;};
   const vs=`attribute vec3 p;attribute vec3 n;attribute vec2 u;attribute float h;uniform mat4 M;uniform float F;uniform float FY;uniform vec2 FO;varying vec3 vn;varying vec2 vu;varying float vh;
     void main(){vec3 q=p;if(F>.5){q.y=FY;q.xz+=FO;}gl_Position=M*vec4(q,1.);vn=n;vu=u;vh=h;}`;
-  const fs=(der?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision mediump float;uniform sampler2D T;uniform vec3 L;uniform float C;uniform float SH;varying vec3 vn;varying vec2 vu;varying float vh;
-    void main(){vec4 t=texture2D(T,vu);if(t.a<.5)discard;if(SH>.5){gl_FragColor=vec4(0.,0.,0.,.42);return;}
+  const fs=(der?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision mediump float;uniform sampler2D T;uniform vec3 L;uniform float C;uniform float SH;uniform float WL;varying vec3 vn;varying vec2 vu;varying float vh;
+    void main(){if(WL>.5){float l=.42+.62*max(dot(normalize(vn),L),0.);gl_FragColor=vec4(vec3(.62,.64,.67)*l*(.72+.28*vh),1.);return;}
+    vec4 t=texture2D(T,vu);if(t.a<.5)discard;if(SH>.5){gl_FragColor=vec4(0.,0.,0.,.42);return;}
     vec3 col=t.rgb*(.38+.75*max(dot(normalize(vn),L),0.));`+
     (der?`if(C>0.){float f=vh/C;float w=fwidth(f);float ln=1.-smoothstep(0.,w*1.3,abs(fract(f+.5)-.5));col=mix(col,col*.45,ln*.7);}`:'')+
     `gl_FragColor=vec4(col,1.);}`;
@@ -9760,7 +9772,19 @@ function gread3dDraw(cv,d,ex){
   mx=mn?mx/mn:W/2;my=mn?my/mn:H/2;let R=1;
   for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(hz.on[r*W+c])R=Math.max(R,Math.hypot(c+.5-mx,r+.5-my)*cell);
   const tgx=(mx+.5-W/2)*cell,tgz=(my+.5-H/2)*cell,fov=.7;
-  const gap=Math.max(.5,.1*R),floorY=(ylo<1e9?ylo:0)-gap,L0=[-.7,.6,.25],ll=Math.hypot(...L0),FO=[.7*gap*1.2,-.25*gap*1.2];
+  const gap=Math.max(.6,.13*R),floorY=(ylo<1e9?ylo:0)-Math.max(.1,.025*R),
+    L0=[-.7,.6,.25],ll=Math.hypot(...L0),FO=[.7*gap*1.2,-.25*gap*1.2];
+  const zAt=(x,y)=>{const fx=Math.max(0,Math.min(W-1.001,x-.5)),fy=Math.max(0,Math.min(H-1.001,y-.5)),c0=Math.floor(fx),r0=Math.floor(fy),tx=fx-c0,ty=fy-r0;
+    let s=0,w=0;[[0,0,(1-tx)*(1-ty)],[1,0,tx*(1-ty)],[0,1,(1-tx)*ty],[1,1,tx*ty]].forEach(([dc,dr,k])=>{const i=(r0+dr)*W+c0+dc;if(known[i]&&k>0){s+=Y(i)*k;w+=k;}});
+    if(w>0)return s/w;let best=1e9,v=0;for(let i=0;i<N;i++)if(known[i]){const dd=Math.hypot(i%W+.5-x,Math.floor(i/W)+.5-y);if(dd<best){best=dd;v=Y(i);}}return v;};
+  const ring=greadRing(d),WV=greadWallGeom(ring,W,H,cell,zAt,floorY),wb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,wb);gl.bufferData(gl.ARRAY_BUFFER,WV,gl.STATIC_DRAW);
+  const AT=[['p',3,0],['n',3,3],['u',2,6],['h',1,8]].map(([nm,k,off])=>[gl.getAttribLocation(pr,nm),k,off]);
+  const bindV=b=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);AT.forEach(([l,k,off])=>{if(l<0)return;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,36,off*4);});};
+  const ends=greadEnds(ring),mg=Math.max(.8,.08*R),anchor=(p,dz)=>{const x=(p[0]-W/2)*cell,z=(p[1]-H/2)*cell+dz;return {top:[x,zAt(p[0],p[1])+gap*.25,z],base:[x,floorY,z]};};
+  const AF=anchor(ends.front,mg),AB=anchor(ends.back,-mg),AC=[tgx,floorY,tgz];
+  let lc=null;try{const wr=document.createElement('div');wr.style.cssText=`position:relative;width:${bw}px;height:${bh}px;max-width:100%;margin:0 auto`;
+    cv.parentNode.insertBefore(wr,cv);wr.appendChild(cv);lc=document.createElement('canvas');lc.className='gread3lbl';
+    lc.style.cssText=`position:absolute;left:0;top:0;width:${bw}px;height:${bh}px;pointer-events:none`;lc.width=cv.width;lc.height=cv.height;wr.appendChild(lc);}catch(e){lc=null;}
   const mats=(yaw,pitch,dist,asp,ox,oy)=>{
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     const e=[tgx+dist*sy*cp,dist*sp,tgz+dist*cy*cp];
@@ -9779,6 +9803,9 @@ function gread3dDraw(cv,d,ex){
         const w=M[3]*x+M[7]*y+M[11]*z+M[15];if(w<=0)return null;
         const X=(M[0]*x+M[4]*y+M[8]*z+M[12])/w,Yy=(M[1]*x+M[5]*y+M[9]*z+M[13])/w;
         b=[Math.min(b[0],X),Math.max(b[1],X),Math.min(b[2],Yy),Math.max(b[3],Yy)];}}
+    for(const [x,y,z] of [AF.top,AF.base,AB.top,AB.base].flatMap(q=>[[q[0],q[1]+gap*1.6,q[2]],[q[0],q[1]-gap*1.6,q[2]]])){
+      const w=M[3]*x+M[7]*y+M[11]*z+M[15];if(w<=0)continue;const X=(M[0]*x+M[4]*y+M[8]*z+M[12])/w,Yy=(M[1]*x+M[5]*y+M[9]*z+M[13])/w;
+      b=[Math.min(b[0],X),Math.max(b[1],X),Math.min(b[2],Yy),Math.max(b[3],Yy)];}
     return b;};
   const fit=(yaw,pitch)=>{let ox=0,oy=0,dist=R*3;
     for(let round=0;round<3;round++){let lo=R*.2,hi=R*8;
@@ -9796,9 +9823,21 @@ function gread3dDraw(cv,d,ex){
     gl.uniformMatrix4fv(U('M'),false,new Float32Array(M));gl.uniform3f(U('L'),L0[0]/ll,L0[1]/ll,L0[2]/ll);gl.uniform1f(U('C'),gread3Cont||0);
     gl.uniform1f(U('FY'),floorY);gl.uniform2f(U('FO'),FO[0],FO[1]);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+    bindV(vb);gl.uniform1f(U('WL'),0);
     gl.uniform1f(U('F'),1);gl.uniform1f(U('SH'),1);gl.drawElements(gl.TRIANGLES,I.length,gl.UNSIGNED_SHORT,0);
     gl.disable(gl.BLEND);gl.depthMask(true);
-    gl.uniform1f(U('F'),0);gl.uniform1f(U('SH'),0);gl.drawElements(gl.TRIANGLES,I.length,gl.UNSIGNED_SHORT,0);};
+    gl.uniform1f(U('F'),0);gl.uniform1f(U('SH'),0);
+    bindV(wb);gl.uniform1f(U('WL'),1);gl.drawArrays(gl.TRIANGLE_STRIP,0,WV.length/9);
+    bindV(vb);gl.uniform1f(U('WL'),0);gl.drawElements(gl.TRIANGLES,I.length,gl.UNSIGNED_SHORT,0);
+    if(lc){const c2=lc.getContext('2d');c2.clearRect(0,0,lc.width,lc.height);
+      const prj=q=>{const w=M[3]*q[0]+M[7]*q[1]+M[11]*q[2]+M[15];if(w<=0)return null;
+        return [((M[0]*q[0]+M[4]*q[1]+M[8]*q[2]+M[12])/w*.5+.5)*lc.width,(1-((M[1]*q[0]+M[5]*q[1]+M[9]*q[2]+M[13])/w*.5+.5))*lc.height,w];};
+      const pc=prj(AC);
+      [[AF,'Front'],[AB,'Back']].forEach(([a,t])=>{const pb=prj(a.base);if(!pb||!pc)return;const far=pb[1]<pc[1],q=far?prj(a.top):pb;if(!q)return;
+        const X=q[0],Yy=q[1]+(far?-2:4)*(lc.width/bw),w=q[2];
+        const fsz=Math.round(Math.max(12,Math.min(24,16*st.dist/w))*(lc.width/bw));
+        c2.font=`700 ${fsz}px Rajdhani,Inter,sans-serif`;c2.textAlign='center';c2.textBaseline=far?'bottom':'top';
+        c2.lineWidth=Math.max(2,fsz*.16);c2.strokeStyle='rgba(8,12,20,.85)';c2.strokeText(t,X,Yy);c2.fillStyle='rgba(232,238,246,.95)';c2.fillText(t,X,Yy);});}};
   const ask=()=>{if(!st.raf)st.raf=requestAnimationFrame(draw);};
   const pd=e=>{try{cv.setPointerCapture(e.pointerId);}catch(x){}st.ptr.set(e.pointerId,[e.clientX,e.clientY]);
     if(st.ptr.size===2){const [a,b]=[...st.ptr.values()];st.pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);}
