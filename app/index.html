@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-Sc/JSRfr7WJf8gSMoE6u88rF52J9Fe+wrf7bx399DxI=' 'sha256-HLgyboGTP1Tewu9l0NUlYZBMbmygTbsaE24D+V8swik=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-Sc/JSRfr7WJf8gSMoE6u88rF52J9Fe+wrf7bx399DxI=' 'sha256-eFf5NoQsxAdqFvGvLbDog7BMPbLNbOEceGfneW3MCEY=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2069,7 +2069,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1796682109';
+const BUILD='1796689370';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -9497,7 +9497,7 @@ function openGreenRead(){
   const g=greensEnsure();
   if(!g){shotToast(GREENS[S.course.id]==='none'?'No green read for this course yet':'Loading the greens — try again in a moment');return;}
   if(!greadHole()){shotToast('No green read for this hole yet');return;}
-  greadOpen=true;greadPaint();
+  greadOpen=true;greadExagI=1;greadPaint();
   try{stat('green_read',{course:S.course.id,hole:physHole(mapHole)+1});}catch(e){}
 }
 function closeGreenRead(){greadOpen=false;gread3Stop();const el=document.getElementById('greadsheet');if(el)el.remove();}
@@ -9511,7 +9511,7 @@ function greadPaint(){
   const d=greadHole();if(!greadOpen||!d)return;
   gread3Stop();
   const v3ok=green3dEntitled(),v3=v3ok&&S.greadView==='3d',ex=v3?greadExag(d):1;
-  gread3Cont=v3?Math.max(1,Math.round(d.relief/12)):0;
+  gread3Cont=v3?GREAD_CONT_IN:0;
   let el=document.getElementById('greadsheet');
   if(!el){el=document.createElement('div');el.id='greadsheet';document.body.appendChild(el);}
   const legend=GREAD_STOPS.map(([x,c],i)=>`<span style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1"><i style="display:block;width:100%;height:8px;background:rgb(${c})"></i>${x===0?'flat':i===GREAD_STOPS.length-1?x+'%+':x+'%'}</span>`).join('');
@@ -9584,14 +9584,11 @@ function greadDraw(cv,d,texPx){
   outline();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
 }
 let greadExagI=1,gread3=null,gread3Cont=0;
-function greadSetView(v){S.greadView=v==='3d'?'3d':'';try{save();}catch(e){}greadPaint();
+function greadSetView(v){S.greadView=v==='3d'?'3d':'';greadExagI=1;try{save();}catch(e){}greadPaint();
   try{stat('green_view',{v:S.greadView||'2d'});}catch(e){}}
 function greadExagNext(){greadExagI=(greadExagI+1)%3;greadPaint();}
-function greadExag(d){
-  const span=Math.max(d.w,d.h)*(+d.cell||.5),rel=Math.max(.02,(+d.relief||8)*.0254);
-  const nice=[2,3,4,5,6,8,10,12,15,20,25,30];let a=.15*span/rel;a=nice.reduce((b,x)=>Math.abs(x-a)<Math.abs(b-a)?x:b,nice[0]);
-  return [1,a,a*2][greadExagI];
-}
+const GREAD_EXAG=[1,3,8],GREAD_CONT_IN=2;
+function greadExag(d){return GREAD_EXAG[greadExagI];}
 function greadHeights(d){
   const sb=atob(d.s),ab=atob(d.a),W=d.w,H=d.h,N=W*H,cell=+d.cell||.5;
   const on=new Uint8Array(N),gx=new Float32Array(N),gy=new Float32Array(N);
@@ -13852,7 +13849,7 @@ function startWizard(){
   if(S.share&&S.share.on&&S.share.creator&&!S.round.started){resumeOpenRoom();return;}
   primeGeo();
   if(!S.round.started)resetRoster();
-  set(()=>{S.config.game='stroke';S.config.games=['stroke'];});
+  set(()=>{S.config.game='stroke';S.config.games=['stroke'];firstTeeFresh();});
   wiz={step:'kind',n:4};
   preCourseStart();
   addMode=ageOffline()?'lib':'nearby';
@@ -14251,6 +14248,7 @@ function gameIdFor(title){
 function startWithGame(g){
   primeGeo();
   if(!S.round.started)resetRoster();
+  firstTeeFresh();
   wiz={step:'count',n:4,preGame:g};
   preCourseStart();
   addMode=ageOffline()?'lib':'nearby';S.screen='start';save();render();
@@ -15133,6 +15131,12 @@ function recTees(rec){
 }
 async function natUse(id,auto){
   if(!auto){
+    const row=(window.__natIdx||[]).find(r=>r&&r[0]===id);
+    const tw=row&&!S.courses.some(c=>c&&c.id===id)?savedTwinCourse(row):null;
+    const ti=tw?S.courses.indexOf(tw):-1;
+    if(ti>=0){finder={status:'idle',choices:[],error:''};tombLift('courses',tw.id);pickCourse(ti);return;}
+  }
+  if(!auto){
     if(wiz)wiz.courseTouched=true;
     finder={status:'fetching'};render();
   }
@@ -15172,9 +15176,9 @@ function courseFinderHTML(noBlank){
     ${finder.status==='nat'?`<div class="mt">
       <input type="text" id="natQ" placeholder="Course name or state" value="${esc(finder.natQ||'')}" oninput="natFilter(this.value)">
       <div class="tiny mt mb">${finder.natMsg||`${(window.__natIdx||[]).length} US courses — nearest first. ⛳ = GPS hole maps.`}</div>
-      ${(finder.natList||[]).map((c,j)=>`<div class="row"><div style="flex:1;min-width:0"><b>${c[5]==='gps'?'⛳ ':''}${esc(c[1])}</b>
+      ${(finder.natList||[]).map((c,j)=>{const tw=S.courses.find(x=>x&&x.id===c[0])||savedTwinCourse(c);return `<div class="row"><div style="flex:1;min-width:0"><b>${c[5]==='gps'?'⛳ ':''}${esc(tw?tw.name:c[1])}</b>
         <div class="tiny">${esc((c[2]||'').toUpperCase())} · par ${c[6]}${c[7]>1?' · '+c[7]+'-hole':c[7]?' · 9-hole':''}${c._mi!=null?` · ${c._mi<10?c._mi.toFixed(1):Math.round(c._mi)} mi`:''}</div></div>
-        <button class="ghost sel" onclick="natUse('${c[0]}')" style="flex:none">Add</button></div>`).join('')}
+        <button class="ghost sel" onclick="natUse('${c[0]}')" style="flex:none">${tw?'Use':'Add'}</button></div>`;}).join('')}
       <button class="ghost mt" onclick="cancelFind()">Cancel</button></div>`:''}
     ${finder.status==='locating'?'<div class="tiny mt">📍 Locating the nearest course…</div>':''}
     ${finder.status==='fetching'?'<div class="tiny mt">⬇ Downloading hole data…</div>':''}
@@ -15210,10 +15214,11 @@ function natNearIdx(){
   }
   return window.__natIdx||[];
 }
-function savedTwin(r){
-  const core=courseCore(r[1]);if(!core)return false;
-  return S.courses.some(c=>c&&c.loc&&courseCore(c.name)===core&&kmBetween(c.loc[0],c.loc[1],r[3],r[4])<=3);
+function savedTwinCourse(r){
+  const core=r&&courseCore(r[1]);if(!core)return null;
+  return S.courses.find(c=>c&&c.loc&&courseCore(c.name)===core&&kmBetween(c.loc[0],c.loc[1],r[3],r[4])<=3)||null;
 }
+function savedTwin(r){return !!savedTwinCourse(r);}
 function pickNearList(near){
   try{
     if(!myCoords||!isFinite(myCoords[0]))return near;
@@ -17072,6 +17077,7 @@ function roundCardNineHTML(){
     <div class="tiny mt">${esc(S.course.name)} is a 9-hole course. To play 18, play it as two rounds.</div>
   </div>`;
 }
+function firstTeeFresh(){try{if(S.round&&S.round.started)return;const sp=S.config.span;if(sp)sp.start=(sp.count===9&&sp.start>=9)?9:0;}catch(e){}}
 function setSpan(count,start){set(()=>{S.config.span={count,start};});}
 function saveGroupFromRoster(){
   const nm=(S.config.groupName||'').trim();
@@ -17381,7 +17387,8 @@ function startRound(){
       if(g==='nassau')S.config.nassau.n=nn>=4?S.config.nassau.n:2;
     });
     quotaBogeyOne(S);
-    S.round.span=clone(nineSpan(shortSpan(S.config.span||{count:18,start:0})));S.round.startedAt=Date.now();S.round.myStartedAt=Date.now();
+    S.round.span=clone(nineSpan(shortSpan(gpsOnlyRound?{count:18,start:0}:(S.config.span||{count:18,start:0}))));
+    S.round.startedAt=Date.now();S.round.myStartedAt=Date.now();
     S.config.fullHcp=1;
     S.config.hcp9=1;
     if(S.config.banker){S.config.banker.toss=1;S.config.banker.lowNet=1;}
