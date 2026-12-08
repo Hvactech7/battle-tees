@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-Sc/JSRfr7WJf8gSMoE6u88rF52J9Fe+wrf7bx399DxI=' 'sha256-eFf5NoQsxAdqFvGvLbDog7BMPbLNbOEceGfneW3MCEY=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-Sc/JSRfr7WJf8gSMoE6u88rF52J9Fe+wrf7bx399DxI=' 'sha256-RhD9XdMMqZjy5wYfob+V6OHzxrT86/hplXiCEO/3/UM=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2069,7 +2069,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1796689370';
+const BUILD='1796689840';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -17077,7 +17077,7 @@ function roundCardNineHTML(){
     <div class="tiny mt">${esc(S.course.name)} is a 9-hole course. To play 18, play it as two rounds.</div>
   </div>`;
 }
-function firstTeeFresh(){try{if(S.round&&S.round.started)return;const sp=S.config.span;if(sp)sp.start=(sp.count===9&&sp.start>=9)?9:0;}catch(e){}}
+function firstTeeFresh(){try{if(S.round&&S.round.started)return;S.config.span={count:18,start:0};}catch(e){}}
 function setSpan(count,start){set(()=>{S.config.span={count,start};});}
 function saveGroupFromRoster(){
   const nm=(S.config.groupName||'').trim();
