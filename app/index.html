@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kk4XLH3faVzKiIN8cF5+W+aLSBLu7g7SZey2ZHitS4Q=' 'sha256-vZ12e8i88aIvCXqMGfndqcCdhX64dQpid93SoSoZ7Tw=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kk4XLH3faVzKiIN8cF5+W+aLSBLu7g7SZey2ZHitS4Q=' 'sha256-Kb+8g3PXMPDyA1PsTGqBuQnhkA3+gbunbKShuf2+wUA=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -437,6 +437,10 @@
   .gamebtn.gpick::before{content:'\25CB';font-size:30px;line-height:1;flex:none;color:var(--ink2)}
   .gamebtn.gpick.gpon::before{content:'\25CF';color:var(--green-ink)}
   .gamebtn.gpick.gpmain::before{content:'\26F3';font-size:26px;color:var(--green-ink)}
+  .gamebtn.gpick.gpin{position:relative;padding-top:34px;border-color:var(--green-ink);box-shadow:0 0 0 2px var(--green-ink),3px 3px 0 var(--green-ink);cursor:default}
+  .gamebtn.gpick.gpin::before{content:'\2714';font-size:28px;color:var(--green-ink)}
+  .gamebtn.gpick.gpin::after{content:attr(data-in);position:absolute;left:0;right:0;top:0;padding:6px 14px;background:var(--green-ink);color:#0f1a12;font-weight:800;font-size:14px;letter-spacing:.02em;text-align:left}
+  .countq{font-size:26px;line-height:1.2;font-weight:800;color:var(--ink);margin:4px 0 16px;letter-spacing:0}
   .gamebtn.gpick.gpdis{filter:grayscale(.7)}
   .gamebtn.gpick.gpdis img,.gamebtn.gpick.gpdis [class$="-ph"]{opacity:.42}
   .gamebtn.gpick.gpdis .gname{opacity:.62}
@@ -2199,7 +2203,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1796893534';
+const BUILD='1796930832';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -3189,6 +3193,7 @@ function applyOp(k,v,defer){
 }
 function onStateDoc(doc){
   if(S.share&&S.share.awaitDoc&&!S.share.creator&&!(doc&&doc.meta)){S.share.noDoc=Date.now();render();return;}
+  const freshSeat=!!(S.share&&S.share.awaitDoc&&!S.share.creator);
   Object.entries(doc||{}).forEach(([k,v])=>applyOp(k,v,true));
   try{optOffSettle(doc);}catch(e){}
   try{bankFreeze();}catch(e){}
@@ -3196,6 +3201,7 @@ function onStateDoc(doc){
   try{if(S.round&&S.round.started&&!S.round._optSnap)S.round._optSnap=optSnap();}catch(e){}
   claimMySlot(true);
   if(joinCarry)applyJoinCarry();
+  if(freshSeat&&S.share&&S.share.code){joinGamesAsk={code:S.share.code,carry:joinGamesCarry||[]};joinGamesCarry=null;}
   save();syncPush();render();
   try{setTimeout(askPuttsOwed,300);}catch(e){}
   roomDocAt=Date.now();
@@ -3793,6 +3799,7 @@ function guardedJoin(code){
     render();return false;
   }
   if(S.round.started&&!isReview()){
+    try{joinGamesCarry=gamesOn().filter(g=>g!=='match');}catch(e){joinGamesCarry=null;}
     joinCarry=captureJoinCarry();
     endRound();
     if(joinCarry){const ids=new Set(joinCarry.histBefore);const stub=(S.history||[]).find(e=>!ids.has(e.id));joinCarry.histId=stub?stub.id:null;}
@@ -11164,6 +11171,7 @@ function render(){
   if(propBusy)return;
   try{propAskSync();}catch(e){}
   try{newGamesAskSync();}catch(e){}
+  try{joinGamesAskSync();}catch(e){}
   try{dropClosedStages();}catch(e){}
   try{shellRoundSync();}catch(e){}
   let nearListUp=S.screen==='gate';
@@ -11415,12 +11423,28 @@ function gamePickWhy(g){
   return '';
 }
 let gamePick=null;
+let joinGamesAsk=null,joinGamesCarry=null,joinGamesT=null;
+function joinGamesAskSync(){
+  const a=joinGamesAsk;if(!a)return;
+  if(!S.share||!S.share.on||S.share.code!==a.code||isReview()){joinGamesAsk=null;return;}
+  if(S.share.awaitDoc||!S.round||gamePick||nearBlocked()){
+    if(!joinGamesT)joinGamesT=setTimeout(()=>{joinGamesT=null;joinGamesAskSync();},1200);
+    return;}
+  joinGamesAsk=null;
+  const had=gamesOn().slice(),sel={};had.forEach(g=>sel[g]=true);
+  const host=(S.players||[]).find(p=>p&&isRealPl(p)&&p.ownerDev&&p.ownerDev!==devId());
+  gamePick={sel,touched:false,join:{had,names:had.filter(g=>g!=='match'),who:host?String(host.name||'').split(' ')[0]:''}};
+  (a.carry||[]).forEach(g=>{if(!sel[g]&&!gamePickWhy(g)){sel[g]=true;gamePick.touched=true;}});
+  try{stat('join_games',{had:had.length,carry:(a.carry||[]).length});}catch(e){}
+  setTimeout(render,0);
+}
 function openGamePick(){const sel={};gamesOn().forEach(x=>sel[x]=true);gamePick={sel,touched:false};render();}
 function closeGamePick(){gamePick=null;render();}
 function gamePickCount(){return Object.keys(gamePick.sel).filter(k=>gamePick.sel[k]).length;}
 function pickToggleGame(g){
   if(!gamePick)return;
   if(g===mainGameNow())return;
+  if(gamePick.join&&gamePick.join.had.includes(g))return;
   if(!gamePick.sel[g]&&gamePickWhy(g))return;
   gamePick.sel[g]=!gamePick.sel[g];gamePick.touched=true;
   ['bestball','sixes',g].forEach(x=>{const e=document.querySelector('[data-gp="'+x+'"]');if(!e)return;
@@ -11429,12 +11453,17 @@ function pickToggleGame(g){
   const bar=document.getElementById('gpbar');if(bar)bar.classList.add('on');
   const c=document.getElementById('gpcount');if(c)c.textContent=gamePickTxt();
 }
-function gamePickTxt(){const n=gamePickCount();return `Confirm ${n} game${n===1?'':'s'}`;}
+function gamePickTxt(){const n=gamePickCount(),j=gamePick&&gamePick.join;
+  if(j){const add=Object.keys(gamePick.sel).filter(k=>gamePick.sel[k]&&!j.had.includes(k));
+    return add.length?'Add '+add.map(g=>gameName(g)).join(' + '):'Play '+(j.names.length===1?gameName(j.names[0]):'these games');}
+  return `Confirm ${n} game${n===1?'':'s'}`;}
 function confirmGamePick(){
   if(!gamePick)return;
   const keep=Object.keys(gamePick.sel).filter(k=>gamePick.sel[k]);
-  const had=gamesOn().slice();
+  const had=gamesOn().slice(),join=gamePick.join;
+  if(join&&!keep.some(g=>!had.includes(g))){gamePick=null;render();return;}
   gamePick=null;setRoundGames(keep);
+  if(join){const m=keep.find(g=>!had.includes(g)&&!SIDE_ONLY.includes(g));if(m&&m!==mainGameNow())try{makeMainGame(m);}catch(e){}}
   try{maybeAskWolfOrder();}catch(e){}
   const added=keep.filter(g=>!had.includes(g)&&!(g==='wolf'&&S.round.started));
   if(added.length){newGamesAsk={games:added};render();}
@@ -11636,10 +11665,10 @@ function sinceNoteHTML(g){
 }
 function gamePickSheetHTML(){
   if(!gamePick)return '';
-  const main=mainGameNow();
+  const main=mainGameNow(),J=gamePick.join,inJ=k=>!!(J&&J.had.includes(k));
   gridDeco={
-    cls:k=>['gpick',gamePick.sel[k]?'gpon':'',(!gamePick.sel[k]&&gamePickWhy(k))?'gpdis':'',k===main?'gpmain':''].filter(Boolean).join(' '),
-    tag:k=>`data-gp="${k}"`};
+    cls:k=>['gpick',gamePick.sel[k]?'gpon':'',(!gamePick.sel[k]&&gamePickWhy(k))?'gpdis':'',k===main?'gpmain':'',inJ(k)?'gpin':''].filter(Boolean).join(' '),
+    tag:k=>`data-gp="${k}"`+(inJ(k)?` data-in="✓ YOU’RE IN — ${esc(J.who?J.who.toUpperCase()+'’S GAME':'THIS ROUND’S GAME')}"`:'')};
   let grid='';
   try{grid=gameGridHTML('pickToggleGame');}finally{gridDeco=null;}
   const off=['wolf','vegas','skins','matchplay','stroke','nines','bestball','scramble','altshot','chapman','sixes','umbrella','quota','stableford','bbb','nassau','junk','snake','rabbit','banker']
@@ -11647,11 +11676,11 @@ function gamePickSheetHTML(){
   const why=off.length?`<div class="tiny mt">Grayed out — ${off.map(([k,r])=>`${gameName(k)} <span style="color:var(--ink3)">(${r})</span>`).join(' · ')}</div>`:'';
   return `<div class="vfWrap" role="dialog" aria-modal="true" aria-labelledby="gpTitle">
     <div class="vfCard" style="width:min(480px,100%);max-height:92vh;display:flex;flex-direction:column">
-      <h2 id="gpTitle" class="vfTitle">Choose game(s)</h2>
-      <div class="tiny">Check every game you want scored off the same card. ⛳ is your main game — it stays on.</div>
+      <h2 id="gpTitle" class="vfTitle">${gamePick.join?'Pick your game(s)':'Choose game(s)'}</h2>
+      <div class="tiny">${gamePick.join?`${gamePick.join.who?esc(gamePick.join.who)+'’s round is':'This round is'} playing <b>${esc(gamePick.join.names.map(g=>gameName(g)).join(' + '))}</b>. Play that, or add yours — a game you add counts for the whole group.`:'Check every game you want scored off the same card. ⛳ is your main game — it stays on.'}</div>
       <div id="gpscroll" data-keepscroll style="overflow:auto;-webkit-overflow-scrolling:touch;margin:10px 0 0;flex:1;min-height:0">${grid}${why}</div>
-      <div id="gpbar" class="gpbar${gamePick.touched?' on':''}"><button class="big mt" style="width:100%" onclick="confirmGamePick()">✓ &nbsp;<span id="gpcount">${gamePickTxt()}</span></button></div>
-      <button class="ghost mt" style="width:100%;flex:none" onclick="closeGamePick()">Cancel</button>
+      <div id="gpbar" class="gpbar${gamePick.touched||gamePick.join?' on':''}"><button class="big mt" style="width:100%" onclick="confirmGamePick()">✓ &nbsp;<span id="gpcount">${gamePickTxt()}</span></button></div>
+      ${gamePick.join?'':`<button class="ghost mt" style="width:100%;flex:none" onclick="closeGamePick()">Cancel</button>`}
     </div></div>`;
 }
 function gamePickCardHTML(){
@@ -14624,8 +14653,9 @@ function vStart(){
     const pg=wiz.preGame||null;
     const okN=n=>!pg||!seatWhy(pg,n);
     const capped=pg&&[2,3,4].some(n=>!okN(n));
-    return head('Multi-player',pg?`How many golfers for ${gameName(pg)}?`:'How many golfers, including you?')+`<main>
+    return head('Multi-player',pg?gameName(pg):'')+`<main>
     ${pg?inviteCardsHTML():''}
+    <h2 class="countq">Pick how many total players will be playing in your round today</h2>
     <div style="display:flex;gap:10px">${[2,3,4].map(n=>`<button class="big${okN(n)?'':' seatoff'}" style="flex:1;margin:0;font-size:30px"${okN(n)?` onclick="wizCount(${n})"`:' disabled'}>${n}</button>`).join('')}</div>
     <div class="tiny mt">${capped?`${gameName(pg)} is ${seatsSay(pg)}.`:'You can still add or drop people once the round is going.'}</div>
     ${pg&&!ageOffline()?`<button class="big mt" style="background:var(--card);color:var(--green-mid);border-color:var(--green)" onclick="wizKind('join')">👥 Join an existing round</button>`:''}
