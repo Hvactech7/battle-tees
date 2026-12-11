@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-5gsABRLOAHf7nEzhUv9po+/UBpM4QfZwNVpTrWvojyw=' 'sha256-XdspJ/dy32wlhvM8B98EfSFJFE1OFA8HBmif9uA6KEQ=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-5gsABRLOAHf7nEzhUv9po+/UBpM4QfZwNVpTrWvojyw=' 'sha256-nH6Knyaoo4C0HbDj7E9G+zJi7iq2MuMHjpvGXKk68aI=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -376,6 +376,7 @@
     color:#fff!important;font-weight:800;font-size:21.6px;padding:0;white-space:nowrap;
     text-shadow:0 0 4px rgba(5,10,20,.95),0 0 8px rgba(5,10,20,.85),0 0 14px rgba(5,10,20,.6),0 1px 3px rgba(0,0,0,.9)}
   .leaflet-tooltip.maplbl::before{display:none}
+  .aimlbl{color:#4fd8ff;font-size:16px;font-weight:700}
   details.card{scroll-margin-top:76px}
   .greentip .leaflet-popup-content-wrapper{background:rgba(12,18,30,.96);color:#e9f2ff;
     border:1.5px solid var(--elec,#2b86ec);border-radius:12px;box-shadow:0 3px 14px rgba(0,0,0,.55)}
@@ -2216,7 +2217,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1796967758';
+const BUILD='1797017478';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -9211,7 +9212,8 @@ async function initHoleMap(){
       if(greenPoly&&!coursePreview&&!pinAnswered()){
         lAsk=L.marker(greenC,{interactive:true,keyboard:false,icon:pinAskIcon()}).addTo(LMAP);
         lAsk.on('click',e=>{try{L.DomEvent.stop(e);}catch(x){}openPinAsk();});
-      }};
+      }
+      mapMarks._ask=lAsk;try{if(mapMarks.refreshTapLine)mapMarks.refreshTapLine();}catch(e){}};
     drawFlag();
     var lGreen=L.marker(pinNow?pinNow.pc:greenC,{interactive:false,icon:crosshairIcon('aimdot')}).addTo(LMAP);
     lGreen.bindTooltip((hasPath&&!provPath)?legLabel(geo.path[0],pinNow?pinNow.pc:greenC):'green',{permanent:true,direction:'top',offset:[0,-18],className:'maplbl'});
@@ -9223,7 +9225,7 @@ async function initHoleMap(){
     LMAP.fitBounds(L.latLngBounds((hasPath?geo.path:[]).concat(greenPoly||[greenC])),{padding:[36,36]});
     if(!hasPath){try{LMAP.setZoom(Math.min(LMAP.getZoom(),18));}catch(e){}}
     if(hasPath&&canRotate)orientGreenUp(geo.path[0],greenC,greenPoly,geo.path,el);
-    mapMarks={greenC,greenPoly,pinC:pinNow?pinNow.pc:null,ref:hasPath?geo.path[0]:greenC,mePos:null,aimC:null,aimHome,aimPaint};
+    mapMarks={greenC,greenPoly,pinC:pinNow?pinNow.pc:null,ref:hasPath?geo.path[0]:greenC,mePos:null,aimC:null,aimHome,aimPaint,_ask:lAsk};
     mapMarks.setPin=()=>{pinNow=pinWhere();drawFlag();mapMarks.pinC=pinNow?pinNow.pc:null;
       mapMarks.aimHome=(pinNow?pinNow.pc:greenC).slice();
       if(!mapMarks.aimC)lGreen.setLatLng(mapMarks.aimHome);
@@ -9286,11 +9288,12 @@ async function initHoleMap(){
       if(mt){mapMarks._restoring=true;try{placeManualTee(mt.slice());}catch(e){}mapMarks._restoring=false;}
     }
   }
-  let lMe=null,lTaps=[],lTapLine=null,lTapCase=null;
+  let lMe=null,lTaps=[],lTapLine=null,lTapCase=null,lAim=[];
+  const dropAim=()=>{lAim.forEach(o=>{try{LMAP.removeLayer(o);}catch(e){}});lAim=[];};
   const tapLL=m=>{const p=m.getLatLng();return [p.lat,p.lng];};
   const dropTapLine=()=>{
     [lTapLine,lTapCase].forEach(o=>{if(o)LMAP.removeLayer(o);});
-    lTapLine=lTapCase=null;
+    lTapLine=lTapCase=null;dropAim();
     if((mapMarks.aimC||mapMarks.greenC)&&typeof lGreen!=='undefined'&&lGreen&&mapMarks.ref)
       lGreen.setTooltipContent(legLabel(mapMarks.ref,mapMarks.aimC||mapMarks.pinC||mapMarks.greenC,mapMarks.aimC?' 🎯':''));
   };
@@ -9320,11 +9323,40 @@ async function initHoleMap(){
       lTapLine=L.polyline(segs,{color:sightColor(),weight:2,opacity:.95,lineCap:'butt'}).addTo(LMAP);
       lTaps.forEach(m=>m.bringToFront&&m.bringToFront());
     }
+    dropAim();
+    const aim=pts.length>=2?windAimPoint(from,pts[1]):null;
+    const tgtMk=lTaps.length?lTaps[0]:(typeof lGreen!=='undefined'?lGreen:null);
+    const tipAt=(mk,dir,off)=>{try{const t=mk&&mk.getTooltip&&mk.getTooltip();if(!t)return;t.options.direction=dir;t.options.offset=L.point(off);t.update();}catch(e){}};
+    tipAt(tgtMk,'top',[0,-18]);
+    try{const ae=mapMarks._ask&&mapMarks._ask.getElement();if(ae&&ae.firstChild)ae.firstChild.style.transform='';}catch(e){}
+    if(aim){
+      const pF=LMAP.latLngToLayerPoint(from),pT=LMAP.latLngToLayerPoint(pts[1]);let pA=LMAP.latLngToLayerPoint(aim.pt);
+      const len=Math.hypot(pT.x-pF.x,pT.y-pF.y)||1,ux=(pT.x-pF.x)/len,uy=(pT.y-pF.y)/len,lx=uy,ly=-ux;
+      const sidePx=(pA.x-pF.x)*lx+(pA.y-pF.y)*ly,sgn=sidePx>0.5?1:sidePx<-0.5?-1:(aim.dir==='R'?-1:1);
+      const alongT=(pA.x-pT.x)*ux+(pA.y-pT.y)*uy,clear=Math.abs(alongT)<26?Math.sqrt(26*26-alongT*alongT):0;
+      const need=Math.max(10,clear)-Math.abs(sidePx);
+      let a0=from;
+      if(need>0){const sx=lx*sgn*need,sy=ly*sgn*need;pA=L.point(pA.x+sx,pA.y+sy);a0=LMAP.layerPointToLatLng(L.point(pF.x+sx,pF.y+sy));aim.pt=LMAP.layerPointToLatLng(pA);aim.pt=[aim.pt.lat,aim.pt.lng];}
+      const onLeft=((pA.x-pF.x)*lx+(pA.y-pF.y)*ly)>0;
+      const sg=trimLeg(a0,aim.pt,need>0?11:0,7);
+      if(sg){lAim.push(L.polyline(sg,{color:'#0a1220',weight:4,opacity:.3,dashArray:'1 7',lineCap:'round',interactive:false}).addTo(LMAP));
+        lAim.push(L.polyline(sg,{color:'#4fd8ff',weight:2.2,opacity:.95,dashArray:'1 7',lineCap:'round',interactive:false}).addTo(LMAP));}
+      const dot=L.circleMarker(aim.pt,{radius:6,color:'#4fd8ff',weight:2,fill:false,interactive:false}).addTo(LMAP);
+      const lr=onLeft?'left':'right';
+      dot.bindTooltip(`<span class="aimlbl">aim ~${ydDisp(aim.plays)}${uLbl()}</span>`,{permanent:true,direction:lr,offset:[onLeft?-9:9,0],className:'maplbl'});
+      lAim.push(dot);
+      const aT=(pA.x-pT.x)*ux+(pA.y-pT.y)*uy,cT=(pA.x-pT.x)*lx+(pA.y-pT.y)*ly;
+      if(aT>12&&aT<80&&Math.abs(cT)<44)tipAt(tgtMk,'top',[0,-(aT+22)]);
+      try{const ae=mapMarks._ask&&mapMarks._ask.getElement();if(ae&&ae.firstChild&&!onLeft&&Math.abs(aT)<30)ae.firstChild.style.transform='translateX(calc(-100% - 48px))';}catch(e){}
+      try{if(lTapCase)lTapCase.bringToFront();if(lTapLine){lTapLine.setStyle({color:'#ffffff'});lTapLine.bringToFront();}}catch(e){}
+      lTaps.forEach(m=>m.bringToFront&&m.bringToFront());
+    }else{try{if(lTapLine)lTapLine.setStyle({color:sightColor()});}catch(e){}}
+    mapMarks._aim=aim;
     let prev=from;
-    lTaps.forEach((m,i)=>{m.setTooltipContent(legLabel(prev,ts[i]));prev=ts[i];});
-    if(endC&&typeof lGreen!=='undefined'&&lGreen)lGreen.setTooltipContent(legLabel(prev,endC,mapMarks.aimC?' 🎯':''));
+    lTaps.forEach((m,i)=>{m.setTooltipContent(legLabel(prev,ts[i],'',!!aim&&i===0));prev=ts[i];});
+    if(endC&&typeof lGreen!=='undefined'&&lGreen)lGreen.setTooltipContent(legLabel(prev,endC,mapMarks.aimC?' 🎯':'',!!aim&&!lTaps.length));
   };
-  mapMarks.setSightColor=c=>{try{if(lTapLine)lTapLine.setStyle({color:c});}catch(e){}};
+  mapMarks.setSightColor=c=>{try{if(lTapLine)lTapLine.setStyle({color:lAim.length?'#ffffff':c});}catch(e){}};
   const clearTap=m=>{
     if(m){LMAP.removeLayer(m);lTaps=lTaps.filter(x=>x!==m);}
     else{lTaps.forEach(x=>LMAP.removeLayer(x));lTaps=[];}
@@ -9518,6 +9550,17 @@ function windOnShot(w,from,to,yds){
   const base=Math.round(yds),plays=Math.round(yds*factor);
   return {brg,rel:Math.round(rel),head:Math.round(head),cross:Math.round(cross),plays,delta:plays-base,
     drift:Math.round(yds*0.008*Math.abs(cross)),aim:cross>0.5?'right':cross<-0.5?'left':''};
+}
+const WIND_DRIFT_PER_MPH=0.0068;
+function windAimPoint(from,to){
+  if(!windMode||!windEntitled())return null;
+  const w=windNow();if(!w||!(w.mph>0)||w.dir==null)return null;
+  const pl=playsLike(from,to),yds=mDist(from,to)*1.09361;if(yds<5)return null;
+  const s=windOnShot(w,from,to,yds),side=yds*WIND_DRIFT_PER_MPH*Math.sin(s.rel*Math.PI/180)*w.mph;
+  const along=pl.plays/1.09361,lat=side/1.09361,b=s.brg*Math.PI/180;
+  const dN=along*Math.cos(b)-lat*Math.sin(b),dE=along*Math.sin(b)+lat*Math.cos(b);
+  return {pt:[from[0]+dN/111320,from[1]+dE/(111320*Math.cos(from[0]*Math.PI/180))],plays:pl.plays,yds:Math.round(yds),
+    side:Math.round(Math.abs(side)),dir:side>0.5?'R':side<-0.5?'L':''};
 }
 function windAgeLbl(at){const m=Math.round((Date.now()-at)/60000);return m<2?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago';}
 let windMode=false;
@@ -10124,8 +10167,9 @@ function gread3dDraw(cv,d,ex){
   st.ask=ask;draw();
   return true;
 }
-function legLabel(from,to,suffix){
+function legLabel(from,to,suffix,plain){
   let txt=yd(mDist(from,to))+uLbl();
+  if(plain)return txt+(suffix||'');
   try{const x=playsLike(from,to);if(x.adj)txt=`<span style="color:#4fd8ff">~${ydDisp(x.plays)}${uLbl()}</span>`;}catch(e){}
   return txt+(suffix||'');
 }
@@ -10140,21 +10184,22 @@ function windRosePD(e){
     const tr=makePressTracker({holdMs:AIM_HOLD_MS,moveTol:14,needHold:true});
     tr.down({x:e.clientX||0,y:e.clientY||0},Date.now());windRoseTr=tr;
     clearTimeout(windRoseTimer);
-    windRoseTimer=setTimeout(()=>{if(windRoseTr===tr&&tr.tick(Date.now())==='hold'){windRoseHeld=true;try{if(navigator.vibrate)navigator.vibrate(12);}catch(x){}windDialOpen();}},AIM_HOLD_MS);
+    windRoseTimer=setTimeout(()=>{if(windRoseTr===tr&&tr.tick(Date.now())==='hold'){windRoseHeld=Date.now();try{if(navigator.vibrate)navigator.vibrate(12);}catch(x){}windDialOpen();}},AIM_HOLD_MS);
   }catch(x){}
 }
 function windRosePU(){clearTimeout(windRoseTimer);windRoseTr=null;}
 function windTopHeading(){let mapB=0;try{mapB=(LMAP&&LMAP.getBearing)?(LMAP.getBearing()||0):0;}catch(e){}return ((-mapB)%360+360)%360;}
-const PREMIUM_PITCH={wind:{t:'Wind is a Premium feature',d:'See which way it\u2019s blowing and get yardages that play the wind \u2014 one subscription covers your foursome.'},
-  elev:{t:'Elevation is a Premium feature',d:'Get yardages that play the climb or the drop to every target \u2014 one subscription covers your foursome.'}};
+const PREMIUM_PITCH={wind:{t:'Wind: Premium Feature',d:'See which way it\u2019s blowing and get yardages that play the wind \u2014 one subscription covers your foursome.'},
+  elev:{t:'Elevation: Premium Feature',d:'Get yardages that play the climb or the drop to every target \u2014 one subscription covers your foursome.'}};
 function premiumAsk(what){const p=PREMIUM_PITCH[what]||PREMIUM_PITCH.wind;
   let el=document.getElementById('premask');if(!el){el=document.createElement('div');el.id='premask';document.body.appendChild(el);}
   el.innerHTML=`<div class="vfWrap" role="dialog" aria-modal="true" onclick="if(event.target===this)premiumClose()"><div class="vfCard" style="width:min(380px,100%)">
-    <h2 class="vfTitle">${p.t}</h2>
+    <h2 class="vfTitle" style="white-space:nowrap">${p.t}</h2>
     <div class="tiny mb" style="font-size:16px">${p.d}</div>
     <button class="big" style="width:100%;margin:6px 0 8px" onclick="premiumSignup('${what}')">Get Premium</button>
     <button class="ghost" style="width:100%" onclick="premiumClose()">Not now</button>
   </div></div>`;
+  try{const h=el.querySelector('h2');let f=23;h.style.fontSize=f+'px';while(h.scrollWidth>h.clientWidth+1&&f>14){f--;h.style.fontSize=f+'px';}}catch(e){}
   try{stat('prem_ask',{what});}catch(e){}}
 function premiumClose(){const el=document.getElementById('premask');if(el)el.remove();}
 function premiumSignup(what){try{stat('prem_signup',{what});}catch(e){}premiumClose();
@@ -10220,7 +10265,7 @@ function paintSightMode(){try{const m=document.getElementById('holemap');if(m)m.
 function toggleWindMode(){
   if(S.windHide||!playsLikeEntitled())return;
   if(!windEntitled()){premiumAsk('wind');return;}
-  if(windRoseHeld){windRoseHeld=false;return;}
+  const held=windRoseHeld&&Date.now()-windRoseHeld<1500;windRoseHeld=0;if(held)return;
   const w=windNow();
   if(!w||w.mph<1){windMode=false;paintWindRose();shotToast(w?'Calm — hold the arrows to set your own wind':'No forecast for this course — hold the arrows to set your own wind');return;}
   windMode=!windMode;
