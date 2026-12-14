@@ -339,7 +339,7 @@ th{color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:upperca
     <div class="beat off1 gpsbeat">
       <div class="txt rv l"><div class=eye>A level battlefield</div>
         <h2>Everyone plays their <em>full handicap</em></h2>
-        <p>Every individual net game gives each golfer every stroke of their course handicap — Skins, Nassau, Wolf, Banker, all of them. A 22 can battle a 5 straight up. Team formats like Scramble, Alternate Shot and Chapman use the USGA team allowances.</p>
+        <p>Every individual net game gives each golfer every stroke of their course handicap — Skins, Nassau, Wolf, Banker, all of them. A 22 can battle a 5 straight up. Team formats like Scramble, Alternate Shot and Chapman use the USGA team allowances, and they never move anyone's handicap index.</p>
         <p>The dots on the scorecard are the strokes the games count, and they're set for the round once the second hole is in.</p></div>
       <div class="phone rv r">
         <img src="/assets/hcp-dots-v3.jpg" alt="Score screen, hole 1 at Rancho Solano (Handicap 3) in a Banker round: Nathan (9.4), Greg (14.2) and Mike (6.1) each show a stroke dot — net 4 for all three — with the Banker card below: Mike banks, points 1 to 5, picked by the tee toss">
@@ -415,10 +415,11 @@ th{color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:upperca
 
 <div class=stage style="padding:100px 0 90px">
   <div class=wrap>
-    <div class="windhead rv"><div class=eye>Your own wind</div>
+    <div class="windhead rv"><span class=kick style="margin-bottom:16px">PREMIUM FEATURE</span><div class=eye>Your own wind</div>
       <h2>The forecast says 5mph from the West</h2>
       <div class=windsub>Things change…<em>so should your distance calculations!</em></div>
-      <p>Hold the arrows, tap where it's blowing, set the speed. Your wind beats the forecast for the rest of the round — and it's a real compass wind, so when the 4th turns back into it, so does the number.</p></div>
+      <p>Hold the arrows, tap where it's blowing, set the speed. Your wind beats the forecast for the rest of the round — and it's a real compass wind, so when the 4th turns back into it, so does the number.</p>
+      <p style="margin-top:14px">A thin dotted blue line shows where to aim the shot in your hand. Aim at its ring and the wind brings the ball back to your target. Tap the mountain and the numbers play the slope, too, uphill or down.</p></div>
     <div class="windstrip rv">
       <div class=phone>
         <img src="/assets/wind-dial-v2.jpg" alt="Battle Tees wind dial on hole 3 at Rancho Solano: Your wind — tap where it's blowing to, green at the top — a ring of eight direction buttons with the top one picked, 15 mph on the stepper, and buttons to keep the 5 mph forecast or set your wind">
@@ -434,6 +435,15 @@ th{color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:upperca
         <div class=pcap><i>HOLE 5</i> · same wind, quartering in · 191 plays ~213</div></div>
     </div>
     <div class="windkick rv">Set it once on the 3rd tee. <em>The holes turn under it.</em></div>
+    <div class="wlabel rv">The aim line</div>
+    <div class="windstrip two rv" style="margin-top:18px">
+      <div class=phone>
+        <img src="/assets/wind-aim-cross-v1.jpg" alt="Hole 1 at Rancho Solano, 151 yards out with a 10 mph wind blowing left to right: the solid white line runs straight to the flag reading 151y, and a thin dotted blue line runs to a small ring left of the green labelled aim ~153y">
+        <div class=pcap><i>10 MPH ACROSS</i> · aim left · 151 plays ~153</div></div>
+      <div class=phone>
+        <img src="/assets/wind-aim-face-v1.jpg" alt="The same spot with a 10 mph wind blowing straight into the player: the dotted blue line runs past the flag to a ring behind the green labelled aim ~168y, while the flag keeps its true 151y">
+        <div class=pcap><i>10 MPH INTO YOU</i> · aim past the flag · 151 plays ~168</div></div>
+    </div>
   </div>
 </div>
 
@@ -457,7 +467,7 @@ th{color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:upperca
   <div class=wrap>
     <div class="windhead rv"><div class=eye>Green reads</div>
       <h2>See the break <em>before you putt</em></h2>
-      <p>Tap the green button on the map and the green opens up: colors for how steep it is, white arrows down the fall line, and how much it drops from the high side to the low side. The ground comes from U.S. Geological Survey lidar, laser-mapped from the air, on every course we have it for. Flip it to 3D and the green stands up off the screen: drag to turn it, pinch to zoom, contour lines every two inches, and a height stretch that makes a subtle break easy to see.</p></div>
+      <p>Tap the green button on the map and the green opens up: colors for how steep it is, white arrows down the fall line, and how much it drops from the high side to the low side. The ground comes from U.S. Geological Survey lidar, laser-mapped from the air, on every course we have it for. Flip it to 3D and the green stands up off the screen: drag to turn it, pinch to zoom, contour lines every two inches, and a height stretch that makes a subtle break easy to see. The 3D view is a Premium feature.</p></div>
     <div class="windstrip three rv">
       <div class=phone><img src="/assets/gread-map-v3.jpg" alt="Rancho Solano hole 1, par 5, on the Battle Tees map: 495 yards to the crosshair, the green button above Score It, and F 479 · M 496 · B 513 at the bottom"><div class=pcap><i>HOLE 1</i> · the green button, above Score It</div></div>
       <div class=phone><img src="/assets/gread-slope-v3.jpg" alt="Hole 1 green read: falls back-right to front-left, 33 inch drop; the green shaded from flat green through yellow, orange and red to purple at 6.5 percent and up, with white arrows showing the way it rolls, seen from the fairway"><div class=pcap><i>THE READ</i> · back-right to front-left · 33″ drop</div></div>
