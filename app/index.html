@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-5gsABRLOAHf7nEzhUv9po+/UBpM4QfZwNVpTrWvojyw=' 'sha256-vCFpoftO+oLFrAOEHc7BFc+TWN5PMLK3OCgsaLT/v7w=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-5gsABRLOAHf7nEzhUv9po+/UBpM4QfZwNVpTrWvojyw=' 'sha256-CHtgVe36JyYqgHpmw+3plIVVS8jLLZJtsomCIS5ZsPo=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2218,7 +2218,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1797247963';
+const BUILD='1797265839';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -7413,10 +7413,10 @@ function gpsQuietIsNormal(){try{return !!(window.BTNative&&window.BTNative.platf
 function gpsWatchdog(){
   try{
     if(document.hidden||S.screen!=='map'||!LMAP||mapWatch==null||!navigator.geolocation)return;
-    if(gpsQuietIsNormal())return;
     if(!(S.round&&S.round.started)||isReview()||geoState==='denied')return;
     const since=Math.max(mapFixAt,mapWatchAt);
     if(!since||Date.now()-since<GPS_STALL_MS)return;
+    if(gpsQuietIsNormal()){gpsAskWhereNow();return;}
     const k=(S.round.startedAt||0)+':'+physHole(mapHole);
     if(!gpsStallSeen[k]){gpsStallSeen[k]=1;
       stat('gps_stall',{hole:physHole(mapHole)+1,secs:Math.round((Date.now()-since)/1000),hadFix:mapFixAt>=mapWatchAt,acc:mapFixAcc});}
@@ -7425,6 +7425,17 @@ function gpsWatchdog(){
   }catch(e){}
 }
 setInterval(gpsWatchdog,10000);
+let gpsAskOut=false;
+function gpsAskWhereNow(){
+  try{
+    if(gpsAskOut||!navigator.geolocation)return;
+    gpsAskOut=true;const was=mapMarks&&mapMarks.mePos?mapMarks.mePos.slice():null,h=physHole(mapHole)+1,quiet=Math.round((Date.now()-Math.max(mapFixAt,mapWatchAt))/1000);
+    navigator.geolocation.getCurrentPosition(p=>{gpsAskOut=false;
+      try{const m=was?mDist(was,[p.coords.latitude,p.coords.longitude]):null;
+        if(m!=null&&m>15)stat('gps_quiet',{hole:h,yds:Math.round(m*1.09361),secs:quiet,acc:Math.round(p.coords.accuracy||0)});}catch(e){}
+    },()=>{gpsAskOut=false;},{enableHighAccuracy:true,maximumAge:0});
+  }catch(e){gpsAskOut=false;}
+}
 let mapBounce=null;
 function mapBounceSnap(){
   try{
