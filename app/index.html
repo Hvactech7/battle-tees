@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-5gsABRLOAHf7nEzhUv9po+/UBpM4QfZwNVpTrWvojyw=' 'sha256-Xc1o4RVjdA8JC/z01AYtNT2Rr03UypNwU9hMZwt3c3o=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-5gsABRLOAHf7nEzhUv9po+/UBpM4QfZwNVpTrWvojyw=' 'sha256-vCFpoftO+oLFrAOEHc7BFc+TWN5PMLK3OCgsaLT/v7w=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -412,6 +412,7 @@
   table.st td{padding:11px 6px;border-bottom:1px solid var(--line)}
   table.st tr:last-child td{border-bottom:none}
   table.st td.r,table.st th.r{text-align:right}
+  table.mpgrid .mpc{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:3px;padding-right:3px}
   .rsp{padding:10px 0;border-top:1px solid var(--line)} .rsp:first-of-type{border-top:none;padding-top:4px}
   .rsg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
   .rsc{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-width:0}
@@ -2217,7 +2218,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1797094689';
+const BUILD='1797247963';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -7041,7 +7042,13 @@ const ME_KEEP_MS=10*60000;
 function makeOrientFromMe(greenC,greenPoly,el,noTee){
   const done=[false,false];
   let framed=!noTee, lastAt=null;
-  const frame=from=>{lastAt=from.slice();orientGreenUp(from,greenC,greenPoly,[from],el,LIVE_MIN_ALONG_YDS);};
+  const frame=from=>{lastAt=from.slice();
+    let pts=[from],padTop=0;
+    try{const tgt=(typeof mapMarks!=='undefined'&&mapMarks&&(mapMarks.aimC||mapMarks.pinC))||greenC;
+      const tp=(mapMarks&&mapMarks.tapPts)?mapMarks.tapPts():[];
+      const ap=windAimPoint(from,tp.length?tp[0]:tgt);if(ap&&ap.yds<=AIM_FRAME_MAX_YDS){pts=[from,ap.pt];padTop=AIM_LABEL_ROOM_PX;}
+      if(tp.length){pts=pts.concat(tp);padTop=AIM_LABEL_ROOM_PX;}}catch(e){}
+    orientGreenUp(from,greenC,greenPoly,pts,el,LIVE_MIN_ALONG_YDS,padTop);};
   const fn=(from)=>{
     try{
       if(!from||!greenC||!L.Map.prototype.setBearing)return;
@@ -7067,7 +7074,8 @@ function makeOrientFromMe(greenC,greenPoly,el,noTee){
       const f=(typeof mapMarks!=='undefined'&&mapMarks&&mapMarks.meFrac)?mapMarks.meFrac():null;
       if(!f)return;
       const off=f[0]<0||f[0]>1||f[1]<0||f[1]>1;
-      if(!(off||f[0]<0.12||f[0]>0.88||f[1]<0.40||f[1]>0.95)){meChip(false);return;}
+      const hidden=!off&&dotUnderButton(from);
+      if(!(off||hidden||f[0]<0.12||f[0]>0.88||f[1]<0.40||f[1]>0.95)){meChip(false);return;}
       if(camOwnHere()){meChip(true);return;}
       if(!off&&lastAt&&mDist(from,lastAt)<8)return;
       frame(from);meChip(false);
@@ -7076,7 +7084,9 @@ function makeOrientFromMe(greenC,greenPoly,el,noTee){
   fn.frame=frame;
   return fn;
 }
-function greenUpCamera(from,greenC,greenPoly,pts,el,padBottom,minAlongYds){
+const AIM_LABEL_ROOM_PX=48;
+const AIM_FRAME_MAX_YDS=330;
+function greenUpCamera(from,greenC,greenPoly,pts,el,padBottom,minAlongYds,padTop){
   const rad=Math.PI/180, lat0=from[0]*rad;
   const M=pt=>[(pt[1]-from[1])*111320*Math.cos(lat0),(pt[0]-from[0])*110540];
   const g=M(greenC); const len=Math.hypot(g[0],g[1])||1;
@@ -7085,24 +7095,26 @@ function greenUpCamera(from,greenC,greenPoly,pts,el,padBottom,minAlongYds){
   ((pts&&pts.length?pts:[from]).concat(greenPoly||[greenC])).forEach(pt=>{const m=M(pt);
     const a=m[0]*u[0]+m[1]*u[1], c=m[0]*v[0]+m[1]*v[1];
     if(a<a0)a0=a;if(a>a1)a1=a;if(c<c0)c0=c;if(c>c1)c1=c;});
-  const pb=padBottom||0;
-  const vh=((el&&el.clientHeight)||600)-pb, vw=(el&&el.clientWidth)||360;
+  const pb=padBottom||0, pt=padTop||0;
+  const vh=((el&&el.clientHeight)||600)-pb-pt, vw=(el&&el.clientWidth)||360;
   let mpp=Math.max((a1-a0)*1.18/Math.max(1,vh-110),(c1-c0)*1.35/Math.max(1,vw-30),0.05);
-  let midA=(a0+a1)/2-(pb/2)*mpp;
+  let midA=(a0+a1)/2-(pb/2)*mpp+(pt/2)*mpp;
   const midC=(c0+c1)/2;
   if(minAlongYds){
     const floor=(minAlongYds*0.9144)*1.18/Math.max(1,vh-110);
-    if(floor>mpp){mpp=floor;midA=0.34*vh*mpp;}
+    if(floor>mpp){mpp=floor;midA=0.34*vh*mpp;
+      const topA=(vh+pt)/2*mpp-pt*mpp;
+      if(a1>midA+topA)midA=a1-topA;}
   }
   const zoom=Math.min(20,Math.log2(156543.03392*Math.cos(lat0)/mpp));
   const cx=u[0]*midA+v[0]*midC, cy=u[1]*midA+v[1]*midC;
   const center=[from[0]+cy/110540, from[1]+cx/(111320*Math.cos(lat0))];
   return {bearing:-((Math.atan2(g[0],g[1])/rad+360)%360),center,zoom};
 }
-function orientGreenUp(from,greenC,greenPoly,pts,el,minAlongYds){
+function orientGreenUp(from,greenC,greenPoly,pts,el,minAlongYds,padTop){
   try{
     if(!LMAP||!from||!greenC||!L.Map.prototype.setBearing)return false;
-    const cam=greenUpCamera(from,greenC,greenPoly,pts,el,0,minAlongYds);
+    const cam=greenUpCamera(from,greenC,greenPoly,pts,el,0,minAlongYds,padTop);
     try{camProgUntil=Math.max(camProgUntil,Date.now()+300);}catch(e){}
     if(!LMAP._btUserRot)autoBearing(cam.bearing);
     LMAP.setView(cam.center,cam.zoom,{animate:false});
@@ -9335,10 +9347,12 @@ async function initHoleMap(){
       const sidePx=(pA.x-pF.x)*lx+(pA.y-pF.y)*ly,sgn=sidePx>0.5?1:sidePx<-0.5?-1:(aim.dir==='R'?-1:1);
       const alongT=(pA.x-pT.x)*ux+(pA.y-pT.y)*uy,clear=Math.abs(alongT)<26?Math.sqrt(26*26-alongT*alongT):0;
       const need=Math.max(10,clear)-Math.abs(sidePx);
-      let a0=from;
-      if(need>0){const sx=lx*sgn*need,sy=ly*sgn*need;pA=L.point(pA.x+sx,pA.y+sy);a0=LMAP.layerPointToLatLng(L.point(pF.x+sx,pF.y+sy));aim.pt=LMAP.layerPointToLatLng(pA);aim.pt=[aim.pt.lat,aim.pt.lng];}
-      const onLeft=((pA.x-pF.x)*lx+(pA.y-pF.y)*ly)>0;
-      const sg=trimLeg(a0,aim.pt,need>0?11:0,7);
+      if(need>0){const sx=lx*sgn*need,sy=ly*sgn*need;pA=L.point(pA.x+sx,pA.y+sy);aim.pt=LMAP.layerPointToLatLng(pA);aim.pt=[aim.pt.lat,aim.pt.lng];}
+      const onLeft=(()=>{try{const cF=LMAP.latLngToContainerPoint(from),cT=LMAP.latLngToContainerPoint(pts[1]),cA=LMAP.latLngToContainerPoint(aim.pt);
+        const dy=cT.y-cF.y;
+        if(Math.abs(dy)>1e-6){const lineX=cF.x+(cA.y-cF.y)*(cT.x-cF.x)/dy;return cA.x<lineX;}
+        return ((cT.x-cF.x)*(cA.y-cF.y)-(cT.y-cF.y)*(cA.x-cF.x))<0;}catch(e){return ((pA.x-pF.x)*lx+(pA.y-pF.y)*ly)>0;}})();
+      const sg=trimLeg(from,aim.pt,0,7);
       if(sg){lAim.push(L.polyline(sg,{color:'#0a1220',weight:4,opacity:.3,dashArray:'1 7',lineCap:'round',interactive:false}).addTo(LMAP));
         lAim.push(L.polyline(sg,{color:'#4fd8ff',weight:2.2,opacity:.95,dashArray:'1 7',lineCap:'round',interactive:false}).addTo(LMAP));}
       const dot=L.circleMarker(aim.pt,{radius:6,color:'#4fd8ff',weight:2,fill:false,interactive:false}).addTo(LMAP);
@@ -9355,7 +9369,78 @@ async function initHoleMap(){
     let prev=from;
     lTaps.forEach((m,i)=>{m.setTooltipContent(legLabel(prev,ts[i],'',!!aim&&i===0));prev=ts[i];});
     if(endC&&typeof lGreen!=='undefined'&&lGreen)lGreen.setTooltipContent(legLabel(prev,endC,mapMarks.aimC?' 🎯':'',!!aim&&!lTaps.length));
+    layoutMapLabels(from,ts,endC,aim);
   };
+  const CROWD_PX=2*RETICLE_PX+40;
+  const LBL_GAP=5,AIR=4,NEAR_PX=8;
+  const layoutMapLabels=(from,ts,endC,aim)=>{
+    requestAnimationFrame(()=>{try{
+      const hm=document.getElementById('holemap');if(!hm||!LMAP)return;
+      const M=hm.getBoundingClientRect(),pp=ll=>{const c=LMAP.latLngToContainerPoint(ll);return {x:M.left+c.x,y:M.top+c.y};};
+      const tip=mk=>{try{const t=mk&&mk.getTooltip&&mk.getTooltip();return t&&t.getElement&&t.getElement()?t:null;}catch(e){return null;}};
+      const aimDot=lAim.length?lAim[lAim.length-1]:null;
+      const marks=[];
+      const addMark=(mk,r)=>{try{if(mk&&mk.getLatLng)marks.push({mk,r,p:pp(mk.getLatLng())});}catch(e){}};
+      if(typeof lGreen!=='undefined'&&lGreen)addMark(lGreen,RETICLE_PX);
+      lTaps.forEach(m=>addMark(m,RETICLE_PX));
+      if(aimDot)addMark(aimDot,8);
+      if(lMe)addMark(lMe,11);
+      const box=m=>({left:m.p.x-m.r,right:m.p.x+m.r,top:m.p.y-m.r,bottom:m.p.y+m.r});
+      const hits=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+      const fixed=aimRects();
+      try{const ae=mapMarks._ask&&mapMarks._ask.getElement();if(ae){const q=(ae.firstChild||ae).getBoundingClientRect();if(q.width)fixed.push(q);}}catch(e){}
+      const jobs=[];
+      const lineX=(a,b,y)=>{const dy=b.y-a.y;return Math.abs(dy)<1e-6?a.x:a.x+(y-a.y)*(b.x-a.x)/dy;};
+      const meP=from?pp(from):null;
+      if(typeof lGreen!=='undefined'&&lGreen&&tip(lGreen)){
+        let away=['NNW','NNE'];
+        if(aimDot){try{const g=pp(lGreen.getLatLng()),r=pp(aimDot.getLatLng());if(r.x<g.x)away=['NNE','NNW'];}catch(e){}}
+        jobs.push({mk:lGreen,prefs:['N'].concat(away,['NE','NW','E','W','SE','SW'])});}
+      lTaps.forEach((m,i)=>{if(!tip(m))return;
+        const c=pp(ts[i]),a=i?pp(ts[i-1]):meP,b=endC?pp(i<ts.length-1?ts[i+1]:endC):null;
+        let lean=0;[a,b].forEach(q=>{if(q){const l=Math.hypot(q.x-c.x,q.y-c.y)||1;lean+=(q.x-c.x)/l;}});
+        if(i===0&&aimDot){const r=pp(aimDot.getLatLng());lean+=(r.x-c.x)>0?1.5:-1.5;}
+        const far=lean>0?'W':'E',near=lean>0?'E':'W';
+        jobs.push({mk:m,prefs:[far,far==='W'?'NW':'NE',far==='W'?'SW':'SE',near,near==='W'?'NW':'NE',near==='W'?'SW':'SE','N','S']});});
+      if(aimDot&&tip(aimDot)&&meP){
+        const r=pp(aimDot.getLatLng()),tgt=lTaps.length?pp(ts[0]):(endC?pp(endC):null);
+        const left=tgt?r.x<lineX(meP,tgt,r.y):true,far=left?'W':'E',near=left?'E':'W';
+        jobs.push({mk:aimDot,prefs:[far,far==='W'?'NW':'NE',far==='W'?'SW':'SE','N',near==='W'?'NW':'NE',near,'S']});}
+      const DIRS={N:[0,-1],NNW:[-.55,-1],NNE:[.55,-1],S:[0,1],E:[1,0],W:[-1,0],NE:[.75,-.75],NW:[-.75,-.75],SE:[.75,.75],SW:[-.75,.75]};
+      const placed=[];let anyBad=false;
+      jobs.forEach(job=>{
+        const t=tip(job.mk),el=t.getElement();
+        const me=marks.find(m=>m.mk===job.mk);if(!me)return;
+        t.options.direction='center';t.options.offset=L.point(0,0);t.update();
+        const q0=el.getBoundingClientRect(),w=q0.width,h=q0.height;if(!w)return;
+        let iw=w,ih=h;try{const rg=document.createRange();rg.selectNodeContents(el);const qi=rg.getBoundingClientRect();if(qi.width){iw=qi.width;ih=qi.height;}}catch(e){}
+        let best=null;
+        job.prefs.forEach((d,k)=>{
+          const [ux,uy]=DIRS[d];
+          const dx=ux*(me.r+LBL_GAP+w/2),dy=uy*(me.r+LBL_GAP+h/2);
+          const rc={left:me.p.x+dx-iw/2,right:me.p.x+dx+iw/2,top:me.p.y+dy-ih/2,bottom:me.p.y+dy+ih/2};
+          let bad=0;
+          const air={left:rc.left-AIR,right:rc.right+AIR,top:rc.top-AIR,bottom:rc.bottom+AIR};
+          if(rc.top<M.top+2||rc.bottom>M.bottom-2||rc.left<M.left+2||rc.right>M.right-2)bad+=100;
+          fixed.forEach(b=>{if(hits(air,b))bad+=50;});
+          placed.forEach(b=>{if(hits(air,b))bad+=50;});
+          marks.forEach(m=>{if(m!==me&&hits(air,box(m)))bad+=40;});
+          const cx=(rc.left+rc.right)/2,cy=(rc.top+rc.bottom)/2,own=Math.hypot(cx-me.p.x,cy-me.p.y);
+          marks.forEach(m=>{if(m!==me&&Math.hypot(cx-m.p.x,cy-m.p.y)<own+NEAR_PX)bad+=20;});
+          const score=bad*10+k;
+          if(!best||score<best.score)best={score,bad,dx,dy,rc};
+        });
+        if(!best)return;
+        t.options.offset=L.point(best.dx,best.dy);t.update();
+        placed.push(best.rc);if(best.bad)anyBad=true;
+      });
+      let crowd=false;
+      try{const cs=ts.concat(endC?[endC]:[]).map(pp);
+        for(let i=0;i<cs.length&&!crowd;i++)for(let j=i+1;j<cs.length;j++)if(Math.hypot(cs[i].x-cs[j].x,cs[i].y-cs[j].y)<CROWD_PX){crowd=true;break;}}catch(e){}
+      if(from&&mapMarks.mePos&&(anyBad||crowd))glassReframe(from);
+    }catch(e){}});
+  };
+  mapMarks.tapPts=()=>lTaps.map(tapLL);
   mapMarks.setSightColor=c=>{try{if(lTapLine)lTapLine.setStyle({color:lAim.length?'#ffffff':c});}catch(e){}};
   const clearTap=m=>{
     if(m){LMAP.removeLayer(m);lTaps=lTaps.filter(x=>x!==m);}
@@ -9552,6 +9637,29 @@ function windOnShot(w,from,to,yds){
     drift:Math.round(yds*0.008*Math.abs(cross)),aim:cross>0.5?'right':cross<-0.5?'left':''};
 }
 const WIND_DRIFT_PER_MPH=0.0068;
+let aimGlassKey='',aimGlassFrom=null;
+function aimRects(){
+  const r=[];document.querySelectorAll('.mapback,.helpchip.onmap,#windrose').forEach(b=>{
+    const q=b.getBoundingClientRect();if(q.width&&q.height&&getComputedStyle(b).visibility!=='hidden')r.push(q);});
+  return r;
+}
+function rectHits(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;}
+function dotUnderButton(ll){
+  try{const hm=document.getElementById('holemap');if(!hm||!LMAP)return false;
+    const M=hm.getBoundingClientRect(),c=LMAP.latLngToContainerPoint(ll),R=12;
+    const d={left:M.left+c.x-R,right:M.left+c.x+R,top:M.top+c.y-R,bottom:M.top+c.y+R};
+    return aimRects().some(b=>rectHits(d,b));}catch(e){return false;}
+}
+function glassReframe(from){
+  try{
+    if(camOwnHere()||!(mapMarks.orientFromMe&&mapMarks.orientFromMe.frame)||!from)return;
+    const w=windNow()||{},tp=(mapMarks.tapPts?mapMarks.tapPts():[]).map(p=>p.map(v=>v.toFixed(5)).join(',')).join(';');
+    const key=camKey()+'|'+(windMode?(w.mph||0)+'/'+Math.round(w.dir||0):'off')+'|'+tp;
+    if(key===aimGlassKey&&aimGlassFrom&&mDist(from,aimGlassFrom)<CAM_OWN_WALK_M)return;
+    aimGlassKey=key;aimGlassFrom=from.slice();
+    mapMarks.orientFromMe.frame(from);
+  }catch(e){}
+}
 function windAimPoint(from,to){
   if(!windMode||!windEntitled())return null;
   const w=windNow();if(!w||!(w.mph>0)||w.dir==null)return null;
@@ -14360,11 +14468,6 @@ async function initShotView(){
     const geo=v.course&&v.course.geo&&v.course.geo.holes&&v.course.geo.holes[(v.h%18)+1];
     if(geo&&geo.green&&geo.green.length>2){greenPoly=geo.green;greenC=centroidOf(geo.green);}
     else if(geo&&geo.path&&geo.path.length>1)greenC=geo.path[geo.path.length-1];
-    if(geo&&geo.path&&geo.path.length>1){
-      L.polyline(geo.path,{color:'#0a1220',weight:5,opacity:.35,interactive:false}).addTo(SVMAP);
-      L.polyline(geo.path,{color:'#e8e2d6',weight:2,opacity:.55,dashArray:'6 6',interactive:false}).addTo(SVMAP);
-      geo.path.forEach(p=>pts.push(p));
-    }
     if(geo&&geo.green&&geo.green.length>2){
       L.polygon(geo.green,{color:'#7fd49a',weight:2,fillColor:'#7fd49a',fillOpacity:.18,interactive:false}).addTo(SVMAP);
       geo.green.forEach(p=>pts.push(p));
@@ -20670,15 +20773,18 @@ function vStandings(){
     }).join('');
     const o=playOrder();
     const row=L=>o.map(h=>{
-      const rec=S.round.holes[h]; if(!rec||!rec.confirmed)return '<td class="r">·</td>';
+      const rec=S.round.holes[h]; if(!rec||!rec.confirmed)return '<td class="tiny mpc" style="color:var(--ink3)">·</td>';
       const sc=i=>{const v=lensScore(rec,i,h,L);return v==null?99:v;};
       const a=sc(0),b=sc(1);
-      const w=a<b?nm(0):b<a?nm(1):'½';
-      return `<td class="r tiny">${a<b||b<a?esc(w.split(' ')[0]):'½'}</td>`;
+      const w=a<b?nm(0):b<a?nm(1):'';
+      return w?`<td class="tiny mpc">${w.split(' ')[0]}</td>`:'<td class="tiny mpc" style="color:var(--ink3)">½</td>';
     }).join('');
+    const mpW=Math.max(1,o.length);
     tables=`<div class="card"><h2>Match Play · thru ${thru}</h2>${blocks}
-      <div style="overflow-x:auto"><table class="st"><tr><th>Hole</th>${o.map(h=>`<th class="r tiny">${h+1}</th>`).join('')}</tr>
-      ${cols.map(L=>`<tr><td class="tiny">${lbl(L)}</td>${row(L)}</tr>`).join('')}</table></div>
+      <div style="overflow-x:auto"><table class="st mpgrid" style="table-layout:fixed;min-width:${92+mpW*68}px">
+      <colgroup><col style="width:92px">${o.map(()=>'<col>').join('')}</colgroup>
+      <tr><th>Hole</th>${o.map(h=>`<th class="tiny mpc">${h+1}</th>`).join('')}</tr>
+      ${cols.map(L=>`<tr><td class="tiny" style="white-space:nowrap">${lbl(L)}</td>${row(L)}</tr>`).join('')}</table></div>
       <div class="tiny mt">Win the hole, go one up. The match is over the moment a lead is bigger than the holes left — that is the "3 &amp; 2". ${fullHcpOn()?'Net plays each golfer\'s full handicap.':'Net gives strokes off the low man.'}</div></div>`;
   }else if(view===g){
     all=computeGame();
