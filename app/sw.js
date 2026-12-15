@@ -1,7 +1,7 @@
 // Wolf service worker — offline cache + auto-update (stale-while-revalidate).
 // The app loads instantly from cache and refreshes in the background; a new
 // version appears the next time it's opened while online.
-const CACHE = 'battletees-1797313215';
+const CACHE = 'battletees-1797319573';
 // Offline course-map pack: satellite tiles cached cache-first, SURVIVES app
 // updates (excluded from the activate cleanup below).
 const TILES = 'bt-tiles';
@@ -69,9 +69,15 @@ self.addEventListener('fetch', (e) => {
       e.respondWith(
         caches.open(TILES).then((c) =>
           c.match(req).then((hit) => hit || fetch(req).then((r) => {
-            if (r && (r.status === 200 || r.type === 'opaque')) c.put(req, r.clone());
+            if (r && (r.status === 200 || r.type === 'opaque')) {
+              c.put(req, r.clone());
+              if (u.search) c.delete(u.origin + u.pathname);   // the same tile saved before 12/14/2026, without ?blankTile=false
+            }
             return r;
-          }))
+          }, (err) => c.match(req, {ignoreSearch: true}).then((old) => {   // no signal: a tile saved before the change still answers
+            if (old) return old;
+            throw err;
+          })))
         )
       );
     }
