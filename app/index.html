@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-nioaoEr1tPRs7LJILLhcraIv84qjEcANpui2/0K64+8=' 'sha256-hPGSwIOuWJTloXzCtLmmfQ2dtKHSwx2v7FcB6rjLO9I=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-nioaoEr1tPRs7LJILLhcraIv84qjEcANpui2/0K64+8=' 'sha256-uBpQME2hy8iYoBFU7eMppOQ/9EcnvHHD7h/zcS5pKn0=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2220,7 +2220,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1797373886';
+const BUILD='1797452346';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -3528,6 +3528,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){wakeLock=null;gpsPauseHidden();return;}
   cameBackAt=Date.now();
   wakeOn();gpsResumeVisible();frontAt=cameBackAt;autoEndStaleRound();kickSync();statFlush();try{abKick();}catch(e){}
+  try{setTimeout(()=>hcpSync(),2500);}catch(e){}
   try{setTimeout(vfCheck,900);}catch(e){}
   try{nearTick();}catch(e){}
   setTimeout(()=>{try{histPull(600000);}catch(e){}},4000);
@@ -4137,7 +4138,7 @@ function saveMe(){
   setTimeout(registerProfile,0);
   set(()=>{
     S.me={name,index:parseIdx(x&&x.value,10),pid:(S.me&&S.me.pid)||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)),...(S.me&&S.me.track?{track:S.me.track}:{})};
-    hcpTypedMine(S.me.index);
+    hcpTypedMine(S.me.index,!String(x&&x.value||'').trim());
     upsertLib({name,index:S.me.index,libId:null});
   });
   try{localStorage.setItem('btOnboarded','1');}catch(x3){}
@@ -4186,6 +4187,7 @@ function saveEditMe(){
   });
   setTimeout(registerProfile,0);
   sendHello();
+  if(hcpMine().push)try{setTimeout(()=>hcpSync(true),600);}catch(e){}
   if(hcpNext)try{shotToast('Your new index plays your next round');}catch(e){}
 }
 function onlineList(){
@@ -5311,6 +5313,7 @@ function libWhoisApply(m){
     }));
     if(changed){
       save();
+      try{setTimeout(()=>hcpSync(true),400);}catch(e){}
       try{stat('lib_repair',{n:changed,log:log.slice(0,8)});}catch(e){}
       if(S.screen==='players'||S.screen==='home'||S.screen==='setup')render();
     }
@@ -5617,9 +5620,16 @@ const HCP_MIN_ROUNDS=8;
 function hcpFullRounds(list){return (list||[]).filter(x=>x&&isFinite(x.d)&&(x.n||18)>=18).length;}
 function hcpEnough(list){return hcpFullRounds(list)>=HCP_MIN_ROUNDS;}
 function hcpMine(){if(!S.hcpMine||typeof S.hcpMine!=='object')S.hcpMine={};return S.hcpMine;}
-function hcpTypedMine(ix){
+function hcpTypedMine(ix,blank){
   if(ix==null||!isFinite(+ix))return;
-  const m=hcpMine();m.typed={ix:Math.round(+ix*10)/10,at:Date.now()};m.hold=true;m.push=true;
+  const m=hcpMine();m.typed={ix:Math.round(+ix*10)/10,at:Date.now()};if(!blank)m.typed.g=1;
+  m.hold=true;m.push=true;
+}
+function hisIx(e){return !!(e&&e.pid&&e.ixHis===e.pid);}
+function memberIx(m){
+  const low=x=>String(x||'').trim().toLowerCase(),L=S.playerLib||[];
+  const e=(m.pid&&L.find(x=>x&&x.pid===m.pid))||L.find(x=>x&&x.pid&&low(x.name)===low(m.name));
+  return (e&&e.index!=null)?e.index:m.index;
 }
 function hcpResetFrom(pid){const r=pid&&S.hcpReset&&S.hcpReset[pid];return (r&&+r.from)||0;}
 function hcpReset(pid,v){
@@ -5690,7 +5700,7 @@ function hcpAfterArchive(entry){
       const ix=hcpIndexFromLog(log,mine&&hm.typed?hm.typed.ix:null);if(ix==null)return;
       if(mine&&hm.hold)return;
       const lib=S.playerLib.find(e=>(snap.pid&&e.pid===snap.pid))||S.playerLib.find(e=>(e.name||'').trim().toLowerCase()===low);
-      if(lib)lib.index=ix;
+      if(lib&&!(hisIx(lib)&&!mine))lib.index=ix;
       if(mine)S.me.index=ix;
     });
   }catch(e){}
@@ -5706,8 +5716,9 @@ async function hcpSync(force){
     const push=pend.slice(0,50);
     const pids=[...new Set([S.me&&S.me.pid].concat((S.playerLib||[]).map(e=>e&&e.pid)).filter(Boolean))];
     const hm=hcpMine();
-    const typed=(hm.push&&hm.typed&&S.me&&S.me.pid)?{pid:S.me.pid,ix:hm.typed.ix,at:hm.typed.at}:null;
-    const r=await relayBattle(Object.assign({op:'hcp',push,pull:pids},typed?{typed}:{}));
+    const typed=(hm.push&&hm.typed&&S.me&&S.me.pid)?Object.assign({pid:S.me.pid,ix:hm.typed.ix,at:hm.typed.at},hm.typed.g?{g:1}:{}):null;
+    const mine=(!hm.typed&&S.me&&S.me.pid&&S.me.index!=null&&isFinite(+S.me.index)&&+S.me.index!==10)?{pid:S.me.pid,ix:+S.me.index}:null;
+    const r=await relayBattle(Object.assign({op:'hcp',push,pull:pids},typed?{typed}:{},mine?{mine}:{}));
     hcpSyncAt=Date.now();
     if(r&&r.ok){
       if(Array.isArray(r.keep)&&!r.testMuted){
@@ -5719,6 +5730,12 @@ async function hcpSync(force){
       let changed=false;
       Object.entries(idx).forEach(([pid,v])=>{
         if(v&&v.from&&hcpReset(pid,v))changed=true;
+        if(v&&v.show!=null&&isFinite(+v.show)&&!myPids().has(pid)){
+          (S.playerLib||[]).forEach(e=>{if(!e||e.pid!==pid||(e.index===+v.show&&e.ixHis===pid))return;
+            if(!(S.round&&S.round.started)&&e.index!==+v.show)(S.players||[]).forEach(p=>{if(p&&p.pid===pid&&!ownedElsewhere(p)&&+p.index===+e.index){p.index=+v.show;if(S.share&&S.share.on)S.shareMetaTs=stampAfter(S.shareMetaTs);}});
+            e.index=+v.show;e.ixHis=pid;changed=true;});
+          return;
+        }
         if(!v||v.ix==null||!isFinite(+v.ix))return;
         if(!(+v.n18>=HCP_MIN_ROUNDS))return;
         if(S.me&&S.me.pid===pid&&hm.hold)return;
@@ -12650,7 +12667,7 @@ const FAQ=[
   ['Plus handicaps',
    'Type a plus index with the plus sign: +2.4. A plus golfer gives strokes back on the easiest holes: a course handicap of +2 adds a stroke on stroke index 17 and 18. The Score screen shows those as +1 instead of a dot.'],
   ['Whose handicap counts',
-   'The one on each golfer’s own phone. A golfer who joins on their own phone brings the index from their profile and picks their own tees, and nobody else can change their index — other phones show <b>🔒 set on their phone</b>. Golfers you add yourself (<b>Type a name</b> or <b>Saved</b>) play off the index you give them; <b>Players</b> › <b>Edit</b> on their row changes it, in the round too, until the second hole is confirmed. Your own index: <b>Players</b> › <b>Edit</b> on your row. A newly typed index plays your next round.'],
+   'The one on each golfer’s own phone. A golfer who joins on their own phone brings the index from their profile and picks their own tees, and nobody else can change their index — other phones show <b>🔒 set on their phone</b>. Golfers you add yourself (<b>Type a name</b> or <b>Saved</b>) play off the index you give them; <b>Players</b> › <b>Edit</b> on their row changes it, in the round too, until the second hole is confirmed. A saved golfer with their own Battle Tees profile shows the index from their phone, and it changes on yours when it changes on theirs. Your own index: <b>Players</b> › <b>Edit</b> on your row. A newly typed index plays your next round.'],
   ['Handicaps are set after hole 2',
    'Once the second hole is confirmed, every golfer’s handicap is set for the round. Fix a wrong index on the first two holes; after that a new index, new tees or a golfer joining late can’t move anyone’s strokes, and a changed index plays the next round. Setup shows <b>🔒 set for this round</b>. A golfer who arrives later is set once two of their holes are in. Everyone plays their own full handicap, so a newcomer never changes anyone else’s strokes.'],
   ['Your Battle Tees handicap index',
@@ -16341,7 +16358,7 @@ function vPlayers(){
       <div class="row" style="background:var(--green-lt);border-radius:10px;padding:9px 12px;border-top:none;margin:2px 0">
         <div class="grid2" style="flex:1">
           <div><div class="tiny">Name</div><input id="epName" data-rec="${esc(e.id)}" type="text" value="${esc(e.name)}"></div>
-          <div><div class="tiny">Handicap index</div><input id="epIdx" data-rec="${esc(e.id)}" type="text" inputmode="decimal" value="${fmtIdx(e.index)}"></div>
+          <div><div class="tiny">Handicap index</div>${hisIx(e)&&!libIsMe(e)?`<div style="padding:9px 2px;font-weight:700;font-size:17px">${fmtIdx(e.index)} <span class="tiny muted">🔒 set on their phone</span></div>`:`<input id="epIdx" data-rec="${esc(e.id)}" type="text" inputmode="decimal" value="${fmtIdx(e.index)}">`}</div>
         </div>
       </div>
       <div class="row" style="border-top:none;display:block">${stdTeePicker(e.id,e.stdTee||stdTeeOf(e.teeName))}</div>
@@ -18108,7 +18125,7 @@ function loadGroup(id){
     list.slice(0,4).forEach((m,i)=>{
       const pl=S.players[i];if(!pl)return;
       if(i===0&&mine)return;
-      pl.name=m.name;pl.index=m.index;pl.chOverride=null;delete pl.nearby;delete pl.ownerDev;delete pl.pid;delete pl.libId;
+      pl.name=m.name;pl.index=memberIx(m);pl.chOverride=null;delete pl.nearby;delete pl.ownerDev;delete pl.pid;delete pl.libId;
       try{const lib=(m.pid&&(S.playerLib||[]).find(x=>x&&x.pid===m.pid))||(S.playerLib||[]).find(x=>x&&x.pid&&(x.name||'').trim().toLowerCase()===m.name.trim().toLowerCase());
         if(lib){pl.pid=lib.pid;pl.name=uniqueRosterName(lib.name,i);}}catch(e){}
       if(m.tee&&S.course.teeSets.some(t=>t.id===m.tee))pl.tee=m.tee;
@@ -18363,7 +18380,7 @@ function pairGroups(){
   set(()=>{
     ord.slice(0,4).forEach((m,i)=>{
       const pl=S.players[i];if(!pl)return;
-      pl.name=m.name;pl.index=m.index;pl.chOverride=null;delete pl.nearby;delete pl.ownerDev;
+      pl.name=m.name;pl.index=memberIx(m);pl.chOverride=null;delete pl.nearby;delete pl.ownerDev;
       if(m.tee&&S.course.teeSets.some(t=>t.id===m.tee))pl.tee=m.tee;
       if(low(m.name)===meNm)delete pl.scorer;else pl.scorer=devId();
       upsertLib(Object.assign({},pl));
