@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-nioaoEr1tPRs7LJILLhcraIv84qjEcANpui2/0K64+8=' 'sha256-4rnUX+8+5ZtVsTmIhq8hyzjRT5R/pAkwCgBdtz7QwNY=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-nioaoEr1tPRs7LJILLhcraIv84qjEcANpui2/0K64+8=' 'sha256-pjqV0nY77+5G0fzjA1wmf1q+Y87N2vvCGqr/ynpIx7E=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2220,7 +2220,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1797610989';
+const BUILD='1797648879';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -8064,8 +8064,8 @@ function splinePath(path){
   }
   return out;
 }
-const GEO_STAMP=1797609336860;
-const CARD_STAMP=1797609336860;
+const GEO_STAMP=1797648801020;
+const CARD_STAMP=1797648801020;
 async function refreshStaleCards(){
   try{
     if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
@@ -11458,6 +11458,7 @@ function render(){
   if(!nearListUp&&gatePick.timer){clearInterval(gatePick.timer);gatePick.timer=null;gatePick.open=false;}
   const el=$('#app');
   if(gpsOnly()&&/^(hole|standings|settle|roundopts|gate)$/.test(S.screen))S.screen='setup';
+  if(!(S.me&&S.me.name)&&!(S.round&&S.round.started)&&/^(start|setup|hole)$/.test(S.screen))S.screen='home';
   const scr=S.screen;
   if(bfCm&&scr!=='bfield'&&!bfCm.noteK)closeBfComments();
   if(scr==='hole'||scr==='map'||scr==='standings'){
@@ -12309,9 +12310,9 @@ function vWelcome(){
   </main>`;
 }
 function welcomeRestore(){
-  try{localStorage.setItem('btOnboarded','1');}catch(e){}
   openRestore();
   go('players');
+  try{sessionStorage.setItem('btWelcomeRestore','1');}catch(e){}
 }
 function inviteCardsHTML(){
   if(S.share&&S.share.on)return '';
@@ -12324,7 +12325,9 @@ function inviteCardsHTML(){
 }
 function vHome(){
   const inRound=S.round.started;
-  if(!S.me.name && !localStorage.getItem('btOnboarded')){
+  if(!S.me.name && !(S.round&&S.round.started)){
+    try{if(sessionStorage.getItem('btWelcomeRestore')&&!sessionStorage.getItem('btWelcomeRestoreBack')){sessionStorage.setItem('btWelcomeRestoreBack','1');
+      stat('restore_back',{});}}catch(e){}
     try{if(!sessionStorage.getItem('btWelcomeStat')){sessionStorage.setItem('btWelcomeStat','1');
       stat('welcome_seen',{});}}catch(e){}
     return vWelcome();
@@ -14785,6 +14788,7 @@ function gpsHoleMoved(){
   try{shellRoundTick();}catch(e){}
 }
 function startRangefinder(){
+  if(!(S.me&&S.me.name)&&!S.round.started){go('home');return;}
   primeGeo();
   if(!S.round.started)resetRoster();
   set(()=>{ensureMeFirst();});
