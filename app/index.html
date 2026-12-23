@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cU/oNu0e8vOiS66ZQLG91r+wT4cbRhtwSQjtNkzNf3E=' 'sha256-3YWxmxhOXXsXFbDOtSo7zujEvaMZlKiHUm0C2jCs+r4=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cU/oNu0e8vOiS66ZQLG91r+wT4cbRhtwSQjtNkzNf3E=' 'sha256-DHMyNifkrH/kd0WkrKxnB6g5MOXRWUeaYKJ+kZUR6zQ=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2218,7 +2218,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1797987353';
+const BUILD='1797994913';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -2384,10 +2384,10 @@ function trackOf(i){
   if(p.track.putts===undefined) p.track.putts=true;
   return p.track;
 }
-function trackKeysFor(i){const T=trackOf(i);return TRACK_DEFS.filter(([k])=>T[k]);}
+function trackKeysFor(i){const T=trackOf(i);return TRACK_DEFS.filter(([k])=>k==='putts'?puttsShown(i):T[k]);}
 function trackKeysAny(idxs){
   const on={};
-  (idxs||actIdx()).forEach(i=>{const T=trackOf(i);TRACK_DEFS.forEach(([k])=>{if(T[k])on[k]=1;});});
+  (idxs||actIdx()).forEach(i=>trackKeysFor(i).forEach(([k])=>{on[k]=1;}));
   return TRACK_DEFS.filter(([k])=>on[k]);
 }
 function ownsRow(i){
@@ -7854,7 +7854,7 @@ function typedRows(h){
     if(t.some(j=>j!==i&&(groupShare()?(((rec.cfts||[])[j]||0)>0):((((rec.gts||[])[j])||0)>2))))return false;
     return t.find(j=>due.includes(j))===i;});
 }
-function typedPuttsOn(i,h){return puttsOn(i)||sideSeat('junk',i,h)||sideSeat('snake',i,h);}
+function typedPuttsOn(i,h){return puttsOn(i)||puttsGame(i,h);}
 function openTypedAsk(h,rows,then){
   const rec=S.round.holes[h],par=(S.course.holes[h]||{par:4}).par,v={},p={};
   rows.forEach(i=>{v[i]=stagedG(rec,h,i)??rec.gross[i]??par;});
@@ -8062,7 +8062,7 @@ function splinePath(path){
   }
   return out;
 }
-const GEO_STAMP=1797957820782;
+const GEO_STAMP=1797994849117;
 const CARD_STAMP=1797987287708;
 async function refreshStaleCards(){
   try{
@@ -10567,7 +10567,13 @@ function paintParAsk(){
   }else render();
 }
 let puttAsk=null;
-function puttsOn(i){return !!trackOf(i).putts;}
+function guestRow(i){const p=S.players[i];return !!p&&i!==myPlayerIdx()&&(!groupShare()||!p.ownerDev);}
+function puttsGame(i,h){return sideSeat('snake',i,h)||(sideSeat('junk',i,h)&&!!holeJunkPts(S.round.holes[h]).three);}
+function puttsOn(i){return !!trackOf(i).putts&&!guestRow(i);}
+function puttsShown(i){
+  try{const R=(S.round&&S.round.holes)||[];
+    return puttsOn(i)||puttsGame(i,S.round.cur||0)||R.some(r=>puttsEntered(r,i));}catch(e){return puttsOn(i);}
+}
 function puttsDue(h,owed){
   if(!S.round.started||isReview())return [];
   const rec=S.round.holes[h]; if(!rec)return [];
@@ -10578,7 +10584,7 @@ function puttsDue(h,owed){
   if(T){if(owed&&groupShare())return [];
     rows=rows.filter(i=>{const t=T.find(x=>x.includes(i));if(!t)return true;
       if(t.some(j=>done[j]>0||skip[j]))return false;return scrRep(t,h)===i||!t.includes(myPlayerIdx())&&t.find(j=>rows.includes(j))===i;});}
-  return rows.filter(i=>(puttsOn(i)||sideSeat('junk',i,h)||sideSeat('snake',i,h))&&rec.gross[i]!=null&&!(done[i]>0)&&!skip[i]);
+  return rows.filter(i=>(guestRow(i)?puttsGame(i,h):puttsOn(i)||sideSeat('junk',i,h)||sideSeat('snake',i,h))&&rec.gross[i]!=null&&!(done[i]>0)&&!skip[i]);
 }
 function sideSeat(g,i,h){try{return stackHas(g)&&!sinceSkip(g,h)&&gameSeats(g).includes(i);}catch(e){return false;}}
 function askPuttsOwed(){
@@ -12630,7 +12636,7 @@ const FAQ=[
   ['Read the map',
    'Tap <b>GPS</b> at the bottom. The green sits at the top, you at the bottom, and the map re-frames as you walk. The header shows the hole, par and stroke index, whether you’ve scored it, and your score to par. The numbers at the bottom, <b>F</b>, <b>M</b> and <b>B</b>, are always the real yardages to the front, middle and back of the green from where you stand. ◀ and ▶ change holes; <b>Back</b> goes to the Score screen.'],
   ['Score It, FW and GIR',
-   'Bottom right: set your score with − and +, tap <b>Score It</b> — it turns to <b>✓ Confirm</b> — and tap again. The map moves on to the next open hole. Left untouched, it cards the number shown, which starts at par. Bottom left, above <b>Track It</b>, tap <b>FW</b> and <b>GIR</b> for your fairway and green in regulation (no FW on a par 3). Score It cards <b>your</b> score. Scoring for golfers without the app? Right after your putts, <b>The rest of your card</b> asks for their score and putts — or tap <b>Score them on the Score screen</b>. The hole waits until they’re in.'],
+   'Bottom right: set your score with − and +, tap <b>Score It</b> — it turns to <b>✓ Confirm</b> — and tap again. The map moves on to the next open hole. Left untouched, it cards the number shown, which starts at par. Bottom left, above <b>Track It</b>, tap <b>FW</b> and <b>GIR</b> for your fairway and green in regulation (no FW on a par 3). Score It cards <b>your</b> score. Scoring for golfers without the app? Right after your putts, <b>The rest of your card</b> asks for their score — and their putts only when Snake, or Junk with 3-putts on, needs them — or tap <b>Score them on the Score screen</b>. The hole waits until they’re in.'],
   ['Measure a layup or any spot',
    'Tap the map to drop a crosshair; each leg of the line shows its yardage. Drag a crosshair to move it, tap it to remove it. A second tap adds a second crosshair; with two placed, a new tap moves the nearer one.'],
   ['Move the aim point on the green',
