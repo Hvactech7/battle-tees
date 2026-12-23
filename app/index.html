@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cU/oNu0e8vOiS66ZQLG91r+wT4cbRhtwSQjtNkzNf3E=' 'sha256-KBR0y7ZG3Z5MNlkuZAnoFylt22QRG55iBxWPrPZ4QBQ=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cU/oNu0e8vOiS66ZQLG91r+wT4cbRhtwSQjtNkzNf3E=' 'sha256-Mds1yykidJrhgalwoSQ/OX4K/Tos5E1sAU1EJSVf5vc=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2218,7 +2218,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1797995703';
+const BUILD='1797997518';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -4176,6 +4176,7 @@ function saveEditMe(){
     const e=S.playerLib.find(p=>p.pid===pid)
       ||S.playerLib.find(p=>p.name.trim().toLowerCase()===old.trim().toLowerCase());
     if(e){e.name=name;e.index=S.me.index;e.pid=pid;}
+    if(tombName(old)!==tombName(name))dropOwnCard(old);
     const mi=myPlayerIdx();
     S.players.forEach((p,i)=>{
       const mine=(p.ownerDev===devId())||(p.pid===pid)||(i===mi&&(p.name||'').trim().toLowerCase()===old.trim().toLowerCase());
@@ -5034,8 +5035,10 @@ function applyLibrary(d){
         Object.keys(d.chal).forEach(key=>{ const b=d.chal[key]; if(CHAL_DEF(key)&&b&&typeof b==='object'&&b.on&&!(C[key]&&C[key].on))C[key]={on:true,val:+b.val||CHAL_DEF(key)[7]}; });
       }
 
+      const ownOld=(d.me&&d.me.pid&&S.me&&S.me.pid===d.me.pid&&tombName(S.me.name)&&tombName(d.me.name)!==tombName(S.me.name))?tombName(d.me.name):'';let ownTee=null;
       (d.playerLib||[]).forEach(e=>{
         if(!e||!e.name)return;
+        if(ownOld&&tombName(e.name)===ownOld){ownTee=e.teeName||null;return;}
         const ex=S.playerLib.find(x=>x.name.trim().toLowerCase()===String(e.name).trim().toLowerCase());
         if(ex){ex.index=e.index;if(e.teeName)ex.teeName=e.teeName;if(e.pid&&!ex.pid)ex.pid=e.pid;updated++;}
         else if(tombHas('players',tombName(e.name))){ }
@@ -5047,7 +5050,7 @@ function applyLibrary(d){
         pastPid(S.me.pid);S.me.pid=d.me.pid; if(typeof d.me.index==='number')S.me.index=d.me.index;
       }
       else if(d.me&&d.me.pid&&d.me.name&&S.me&&S.me.name&&S.me.pid&&S.me.pid!==d.me.pid){
-        other={me:Object.assign({},d.me),pk:(d.pk&&typeof d.pk==='object'&&d.pk.pid===d.me.pid&&PK_RE.test(String(d.pk.key||'')))?{pid:d.pk.pid,key:d.pk.key}:null};
+        other={named:(d.playerLib||[]).some(e=>e&&tombName(e.name)===tombName(S.me.name)),me:Object.assign({},d.me),pk:(d.pk&&typeof d.pk==='object'&&d.pk.pid===d.me.pid&&PK_RE.test(String(d.pk.key||'')))?{pid:d.pk.pid,key:d.pk.key}:null};
       }
       cAdded=0;
       (d.courses||[]).forEach(c=>{
@@ -5102,6 +5105,7 @@ function applyLibrary(d){
         if(!t2||!t2.key||!t2.name)return;
         if(!(S.teamLib=S.teamLib||[]).some(x=>x.key===t2.key))S.teamLib.push(t2);
       });
+      if(ownOld)dropOwnCard(ownOld,ownTee);
       if(d.me&&d.me.pid&&!(S.me&&S.me.pid))S.me.pid=d.me.pid;
       if(d.pk&&typeof d.pk==='object'&&S.me&&S.me.pid&&d.pk.pid===S.me.pid&&PK_RE.test(String(d.pk.key||''))){pkSet(S.me.pid,d.pk.key);pkState='';try{pidSent='';setTimeout(()=>{try{registerProfile(true);sendHello();}catch(e){}},0);}catch(e){}}
     });
@@ -11554,7 +11558,7 @@ function render(){
   try{bfNotePaint();}catch(e){}
 }
 function profAskOpen(other,email){
-  profAsk={me:other.me,pk:other.pk||null,email:String(email||'').trim().toLowerCase(),cur:(S.me&&S.me.name)||''};
+  profAsk={me:other.me,pk:other.pk||null,email:String(email||'').trim().toLowerCase(),cur:(S.me&&S.me.name)||'',named:!!other.named};
   try{localStorage.setItem('btProfAsk',JSON.stringify(profAsk));}catch(e){}
   try{stat('restore_other_profile',{});}catch(e){}
   render();
@@ -11564,10 +11568,14 @@ function profAskUse(){
   const a=profAsk;if(!a)return;
   profAskDone();
   set(()=>{
-    const old=S.me.pid,past=S.me.pastPids;
+    const old=S.me.pid,past=S.me.pastPids,was=S.me.name;
     S.me=Object.assign({},a.me);
     if(past)S.me.pastPids=past;
     pastPid(old);
+    if(tombName(was)!==tombName(S.me.name)&&!a.named&&!playedAs(was,old)){
+      if(!(S.round&&S.round.started))(S.players||[]).forEach(p=>{if(p&&old&&p.pid===old){p.name=S.me.name;p.index=S.me.index;p.pid=S.me.pid;delete p.libId;}});
+      dropOwnCard(was);
+    }
     if(a.pk&&a.pk.pid===S.me.pid)pkSet(S.me.pid,a.pk.key);
   });
   try{pkState='';pidSent='';registerProfile(true);sendHello();}catch(e){}
@@ -13280,6 +13288,22 @@ function registerProfile(force){
 function tomb(){if(!S.tomb||typeof S.tomb!=='object')S.tomb={};['players','courses','rounds'].forEach(k=>{if(!S.tomb[k]||typeof S.tomb[k]!=='object')S.tomb[k]={};});return S.tomb;}
 const tombName=n=>String(n||'').trim().toLowerCase();
 function tombAdd(kind,key){if(!key)return;tomb()[kind][key]=Date.now();}
+function dropOwnCard(nm,tee){
+  const k=tombName(nm),me=tombName(S.me&&S.me.name);if(!k||!me||k===me)return;
+  const ids=myPids(),own=x=>!!x&&tombName(x.name)===k&&(!x.pid||ids.has(x.pid)),L=S.playerLib||[];
+  const gone=L.filter(own),mine=L.find(x=>x&&tombName(x.name)===me),t=tee||(gone.find(x=>x.teeName)||{}).teeName;
+  if(mine&&!mine.teeName&&t)mine.teeName=t;
+  if(gone.length){S.playerLib=L.filter(x=>!own(x));(S.players||[]).forEach(p=>{if(p&&gone.some(x=>x.id===p.libId))delete p.libId;});}
+  (S.groupLib||[]).forEach(g=>{if(!g||!Array.isArray(g.members)||!g.members.some(own))return;
+    g.members=g.members.some(m=>m&&tombName(m.name)===me)?g.members.filter(m=>!own(m)):g.members.map(m=>own(m)?Object.assign({},m,{name:S.me.name}):m);});
+  if(!(S.playerLib||[]).some(x=>x&&tombName(x.name)===k))tombAdd('players',k);
+  tombLift('players',me);
+}
+function playedAs(nm,pid){
+  const k=tombName(nm),hit=p=>!!p&&((!!pid&&p.pid===pid)||(tombName(p.name)===k&&!(p.pid&&S.me&&p.pid===S.me.pid)));
+  return (S.history||[]).some(e=>e&&(Array.isArray(e.playersSnap)?e.playersSnap.some(hit):(e.players||[]).some(n=>tombName(n)===k)))
+    ||(S.ledger||[]).some(r=>r&&(r.players||[]).some(hit))||!!(S.round&&S.round.started&&(S.players||[]).some(hit));
+}
 function tombLift(kind,key){if(!key)return;const T=tomb()[kind];if(+T[key]>0)T[key]=-Date.now();}
 function tombHas(kind,key){return !!(key&&+tomb()[kind][key]>0);}
 const tombNewest=(a,b)=>Math.abs(+b||0)>Math.abs(+a||0)?(+b||0):(+a||0);
