@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cU/oNu0e8vOiS66ZQLG91r+wT4cbRhtwSQjtNkzNf3E=' 'sha256-fJQ54F2cA/lFSsHQfz71xJeACEN+ejvBv2M175yOlng=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cU/oNu0e8vOiS66ZQLG91r+wT4cbRhtwSQjtNkzNf3E=' 'sha256-VTuFxBb5Cm+0qB1n58aCT8fK0x7NXaCx9IKzKJsoOdQ=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2218,7 +2218,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1798361946';
+const BUILD='1798363618';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -3453,7 +3453,7 @@ window.addEventListener('online',kickSync);
 window.addEventListener('online',()=>{try{if(S.round&&S.round.started)windFetch();}catch(e){}});
 window.addEventListener('online',()=>{
   try{if(S.course&&geoNoSignal[S.course.id]){delete geoNoSignal[S.course.id];if(S.screen==='map')render();}}catch(e){}
-  try{setTimeout(nearbySave,4000);}catch(e){}
+  try{setTimeout(nearbySave,4000);setTimeout(staleNow,5000);}catch(e){}
 });
 setTimeout(()=>{try{nearbySave();}catch(e){}},9000);
 let wakeLock=null,wakeState='idle',wakeTold=false;
@@ -7199,17 +7199,19 @@ function orientGreenUp(from,greenC,greenPoly,pts,el,minAlongYds,padTop){
     return true;
   }catch(e){return false;}
 }
+function fileAt(r){let t=0;try{t=Date.parse(r.headers.get('date'))||0;}catch(e){}return t||Date.now();}
+function fileBehind(at,stamp){return at<stamp&&Date.now()-at>12e4;}
 async function fetchCourseGeo(course){
   try{
     if(!course)return null;
     let url=course.geoUrl||HOSTED_GEO[course.id];
     if(!url)return null;
     if(!/^(https?:)?\/\//i.test(url)&&url[0]!=='/')url='/'+url;
-    const r=await fetch(url);if(!r.ok)return null;
-    const js=await r.json();
-    if(js&&js.holes&&Object.keys(js.holes).length)return Object.assign({ts:Date.now(),holes:js.holes},js.greens&&js.greens.length?{greens:js.greens}:{});
-    if(js&&js.greens&&js.greens.length)return {ts:Date.now(),holes:{},greens:js.greens};
-  }catch(e){}
+    const r=await fetch(url);if(!r.ok)return r.status>=500?undefined:null;
+    const js=await r.json(),ts=fileAt(r);
+    if(js&&js.holes&&Object.keys(js.holes).length)return Object.assign({ts,holes:js.holes},js.greens&&js.greens.length?{greens:js.greens}:{});
+    if(js&&js.greens&&js.greens.length)return {ts,holes:{},greens:js.greens};
+  }catch(e){return undefined;}
   return null;
 }
 function mDist(a,b){return kmBetween(a[0],a[1],b[0],b[1])*1000;}
@@ -8138,22 +8140,35 @@ function splinePath(path){
   }
   return out;
 }
-const GEO_STAMP=1798363284883;
-const CARD_STAMP=1798036187476;
+const GEO_STAMP=1798365117909;
+const CARD_STAMP=1798365117909;
+let staleTry=0,staleT=0,geoBusy=false,cardBusy=false;
+function staleNow(){if(S.round&&S.round.started)return;refreshStaleGeo().then(refreshStaleCards);}
+function staleAgain(){
+  if(staleT||staleTry>4)return;
+  staleT=setTimeout(()=>{staleT=0;staleNow();},[20,60,180,600,1800][staleTry++]*1000);
+}
 async function refreshStaleCards(){
+  if(cardBusy)return;
+  cardBusy=true;let behind=false;
   try{
     if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
     if(S.round&&S.round.started&&!isReview())return;
     let changed=0;
-    for(const c of (S.courses||[])){
-      if(!c||!c.id||(c._cardRev||0)>=CARD_STAMP)continue;
-      if(!/^(nat|oga)/.test(String(c.id)))continue;
-      let rec=null;
+    for(const c0 of (S.courses||[]).slice()){
+      if(!c0||!c0.id||(c0._cardRev||0)>=CARD_STAMP)continue;
+      if(!/^(nat|oga)/.test(String(c0.id)))continue;
+      let rec=null,at=0;
       try{
-        const r=await fetch('/courses/'+c.id+'.json');
+        const r=await fetch('/courses/'+c0.id+'.json');
         if(!r.ok)continue;
-        rec=await r.json();
-      }catch(e){continue;}
+        rec=await r.json();at=fileAt(r);
+      }catch(e){behind=true;continue;}
+      if(fileBehind(at,CARD_STAMP))behind=true;
+      const c=(S.courses||[]).find(x=>x&&x.id===c0.id);
+      if(!c)continue;
+      if(S.round&&S.round.started&&!isReview())break;
+      if(at<=(c._cardRev||0))continue;
       if(rec&&Array.isArray(rec.holes)&&rec.holes.length&&!(c.holes||[]).length){
         c.holes=rec.holes.map(h=>({par:h.par,si:h.si}));
         if(!c.teeEdit&&Array.isArray(rec.teeSets))c.teeSets=rec.teeSets.map(x=>Object.assign({id:x.id,name:x.name,rating:x.rating,slope:x.slope,yds:x.yds||null},x.par?{par:x.par}:{},Array.isArray(x.si)?{si:x.si.slice()}:{}));
@@ -8188,37 +8203,50 @@ async function refreshStaleCards(){
         c.geoUrl=rec.geoUrl;if(g0&&!g0.amn)delete c.geo;newMap=true;
       }
       if(rec.tier&&!GEO_HELD.has(String(c.id)))c.tier=rec.tier;
-      c._cardRev=CARD_STAMP;
+      c._cardRev=Math.min(CARD_STAMP,at);
       changed++;
       if(S.course&&S.course.id===c.id&&!(S.round&&S.round.started)){
         const keepGeo=S.course.geo;
         S.course=clone(c);
         if(keepGeo&&!S.course.geo&&!newMap)S.course.geo=keepGeo;
       }
+      const cp=coursePreview;
+      if(cp&&cp.keep&&cp.keep.id===c.id&&!(S.round&&S.round.started)){
+        const g=cp.keep.geo;
+        cp.keep=clone(c);
+        if(g&&!cp.keep.geo&&!newMap)cp.keep.geo=g;
+      }
     }
     if(changed)save();
   }catch(e){}
+  finally{cardBusy=false;if(behind)staleAgain();}
 }
-async function refreshStaleGeo(){
+async function refreshStaleGeo(one){
+  if(geoBusy)return;
+  geoBusy=true;let changed=0,behind=false,shown=false;
   try{
     if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
-    let changed=0;
     (S.courses||[]).concat(S.round.started?[]:[S.course]).forEach(c=>{if(geoBorrowed(c)){delete c.geo;changed++;}});
-    for(const c of (S.courses||[])){
-      if(!c||!c.geo||c.geo.none||c.geo.amn||(c.geo.ts||0)>=GEO_STAMP)continue;
-      if(!(c.geoUrl||HOSTED_GEO[c.id]))continue;
+    const kept=()=>coursePreview&&coursePreview.keep,inPlay=()=>S.round.started?(kept()||S.course||{}).id:null;
+    const due=c=>!!(c&&c.geo&&!c.geo.none&&!c.geo.amn&&(c.geo.ts||0)<GEO_STAMP&&(c.geoUrl||HOSTED_GEO[c.id])&&c.id!==inPlay());
+    const asked=new Set();
+    for(;;){
+      const c=(one?[S.course]:[S.course,kept()].concat(S.courses||[])).find(x=>due(x)&&!asked.has(x.id));
+      if(!c)break;
+      const id=c.id;asked.add(id);
       const fresh=await fetchCourseGeo(c);
-      if(!fresh)continue;
-      c.geo=fresh;fixLoop9(c);changed++;
-      if(S.course&&S.course.id===c.id&&!S.round.started){S.course.geo=clone(fresh);fixLoop9(S.course);}
+      if(!fresh){if(fresh===undefined)behind=true;continue;}
+      [S.course,kept()].concat(S.courses||[]).forEach(x=>{
+        if(!x||x.id!==id||!due(x)||fresh.ts<=(x.geo.ts||0))return;
+        x.geo=clone(fresh);fixLoop9(x);changed++;if(x===S.course)shown=true;});
+      if(fileBehind(fresh.ts,GEO_STAMP))behind=true;
     }
-    if(S.course&&S.course.geo&&!S.course.geo.none&&!S.course.geo.amn&&(S.course.geo.ts||0)<GEO_STAMP&&!S.round.started){
-      const cid=S.course.id;
-      const fresh=await fetchCourseGeo(S.course);
-      if(fresh&&S.course&&S.course.id===cid){S.course.geo=fresh;changed++;}
-    }
-    if(changed)save();
   }catch(e){}
+  finally{
+    geoBusy=false;
+    try{if(changed)save();if(shown&&S.screen==='map')render();}catch(e){}
+    if(behind)staleAgain();
+  }
 }
 function geoHeldIds(){return 'nat10050,nat10065,nat10209,nat10292,nat10295,nat10478,nat10485,nat10555,nat1060,nat10613,nat10646,nat10684,nat10693,nat10818,nat11094,nat11137,nat11160,nat11268,nat11379,nat11444,nat1157,nat11682,nat11765,nat11851,nat12273,nat12374,nat12426,nat12436,nat12474,nat1277,nat1290,nat1343,nat1379,nat1483,nat1701,nat1741,nat1973,nat2070,nat2158,nat2220,nat2250,nat2317,nat2388,nat2460,nat2661,nat2773,nat2840,nat288,nat2897,nat2945,nat3084,nat3104,nat3123,nat3143,nat3311,nat3505,nat3547,nat3589,nat3607,nat3644,nat3645,nat3720,nat3772,nat3832,nat3898,nat3990,nat4069,nat4186,nat4215,nat4361,nat4367,nat4369,nat450,nat4511,nat4637,nat4788,nat4949,nat4953,nat4982,nat5069,nat5109,nat5487,nat549,nat5562,nat5563,nat5703,nat577,nat5967,nat606,nat612,nat6149,nat6162,nat620,nat6226,nat6262,nat6299,nat6389,nat6425,nat6497,nat6700,nat6706,nat6816,nat6900,nat6910,nat6935,nat7005,nat7007,nat714,nat722,nat7235,nat7280,nat7596,nat7693,nat7738,nat7755,nat7774,nat7800,nat7866,nat7881,nat7897,nat8180,nat8239,nat8280,nat8387,nat8397,nat8428,nat8446,nat8459,nat8485,nat8532,nat8584,nat8669,nat8687,nat8726,nat8746,nat8851,nat8879,nat8912,nat8933,nat9329,nat9372,nat9410,nat943,nat9467,nat9492,nat9505,nat9575,nat9676,nat9756,nat9864,nat9985,oga190827e45785,oga42d590befc6f,oga801fab5de427,ogaa6a75f33bee3,ogaa83f7d0c5332,ogad157b3ac2d21,ogafa780c678dd8,oga251354ffb56a';}
 const GEO_HELD=new Set(geoHeldIds().split(','));
@@ -8507,14 +8535,16 @@ async function nearbySave(){
   finally{nearbySaveBusy=false;}
 }
 const GEO_WAIT_MS=10000;
-function geoApplyHosted(cid,js){
+function geoApplyHosted(cid,js,at){
+  const ts=at||Date.now();
+  if(js&&!js.none&&fileBehind(ts,GEO_STAMP))staleAgain();
   if(js&&js.none){
     delete geoNoSignal[cid];
-    set(()=>{geoFor(cid,{ts:Date.now(),holes:{},empty:true,none:true});});
+    set(()=>{geoFor(cid,{ts,holes:{},empty:true,none:true});});
     return true;
   }
   if(js&&js.holes&&Object.keys(js.holes).length){
-    const g=Object.assign({ts:Date.now(),holes:js.holes},js.greens&&js.greens.length?{greens:js.greens}:{});
+    const g=Object.assign({ts,holes:js.holes},js.greens&&js.greens.length?{greens:js.greens}:{});
     delete geoNoSignal[cid];
     let mine=false;set(()=>{mine=geoFor(cid,g,fixLoop9);});
     if(mine){preloadCourseTiles(false);naipEnsure(S.course);}
@@ -8522,7 +8552,7 @@ function geoApplyHosted(cid,js){
   }
   if(js&&js.greens&&js.greens.length){
     delete geoNoSignal[cid];
-    let mine=false;set(()=>{mine=geoFor(cid,{ts:Date.now(),holes:{},greens:js.greens});});
+    let mine=false;set(()=>{mine=geoFor(cid,{ts,holes:{},greens:js.greens});});
     if(mine){preloadCourseTiles(false);naipEnsure(S.course);}
     return true;
   }
@@ -8547,16 +8577,17 @@ async function ensureCourseGeo(){
     try{r=await Promise.race([f,new Promise(res=>setTimeout(()=>{late=true;res(null);},GEO_WAIT_MS))]);if(late)throw new Error('no answer');}
     catch(e){
       geoNoSignal[cid]=true;
-      f.then(rr=>rr&&rr.ok?rr.json():null).then(js=>{
+      let at=0;
+      f.then(rr=>{if(!rr||!rr.ok)return null;at=fileAt(rr);return rr.json();}).then(js=>{
         if(js&&!geoNoSignal[cid])return;
-        if(js&&geoApplyHosted(cid,js)){try{if(S.screen==='map'&&S.course&&S.course.id===cid)render();}catch(e2){}}
+        if(js&&geoApplyHosted(cid,js,at)){try{if(S.screen==='map'&&S.course&&S.course.id===cid)render();}catch(e2){}}
       }).catch(()=>{});
       throw new Error(NO_SIGNAL_MAP);
     }
     if(r)try{
       if(r.ok){
         const js=await r.json();
-        if(geoApplyHosted(cid,js))return;
+        if(geoApplyHosted(cid,js,fileAt(r)))return;
         blank=true;
       }
     }catch(e){}
@@ -16954,7 +16985,7 @@ function pickCourse(i,auto){set(()=>{
   S.course=clone(S.courses[i]);
   nineEnsure(S.course);
   applyTeePrefs();
-});setTimeout(()=>naipEnsure(S.course),800);}
+});setTimeout(()=>{naipEnsure(S.course);if(!S.round.started)refreshStaleGeo(true);},800);}
 let armDelCourse=-1;
 function delCourse(i){
   if(armDelCourse!==i){
