@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cU/oNu0e8vOiS66ZQLG91r+wT4cbRhtwSQjtNkzNf3E=' 'sha256-wa/hj6Hfxb5O9+yLcUGtPf20fQFcrlFDfL8xuJf0Ey0=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cU/oNu0e8vOiS66ZQLG91r+wT4cbRhtwSQjtNkzNf3E=' 'sha256-HW4gzPMl3PKvohT3c0RK8x20GAbJq6dFPKcP91Yfppg=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2218,7 +2218,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1798355882';
+const BUILD='1798360050';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -7092,8 +7092,26 @@ function frameAround(center,spanYds,el){
     const z=Math.log2(156543.03392*Math.cos(center[0]*Math.PI/180)/mpp);
     if(!isFinite(z))return false;
     LMAP.setView(center,Math.max(3,Math.min(20,z)),{animate:false});
+    LMAP._btAgain=()=>frameAround(center,spanYds,el);
     return true;
   }catch(e){return false;}
+}
+function browserTab(){return !nativeShell()&&!btStandalone();}
+function fitOurs(b,o){
+  LMAP.fitBounds(b,o||{});
+  LMAP._btAgain=()=>LMAP.fitBounds(b,Object.assign({},o,{animate:false}));
+}
+function camFollowSize(map,el){
+  if(!browserTab())return;
+  map.on('resize',()=>{
+    try{
+      const s=map.getSize();if(map!==LMAP||s.x<80||s.y<80)return;
+      if(map._btAgain&&!camOwnHere()){camProgUntil=Math.max(camProgUntil,Date.now()+300);map._btAgain();}
+      if(mapMarks&&mapMarks.refreshTapLine)mapMarks.refreshTapLine();
+    }catch(e){}
+  });
+  try{if(window.ResizeObserver){const ro=new ResizeObserver(()=>{try{if(map===LMAP)map.invalidateSize(false);}catch(e){}});
+    ro.observe(el);map.on('unload',()=>ro.disconnect());}}catch(e){}
 }
 const AUTO_ZOOM_YDS=[225,120];
 const LIVE_MIN_ALONG_YDS=120;
@@ -7177,6 +7195,7 @@ function orientGreenUp(from,greenC,greenPoly,pts,el,minAlongYds,padTop){
     try{camProgUntil=Math.max(camProgUntil,Date.now()+300);}catch(e){}
     if(!LMAP._btUserRot)autoBearing(cam.bearing);
     LMAP.setView(cam.center,cam.zoom,{animate:false});
+    LMAP._btAgain=()=>orientGreenUp(from,greenC,greenPoly,pts,el,minAlongYds,padTop);
     return true;
   }catch(e){return false;}
 }
@@ -8746,7 +8765,7 @@ function manualSearchView(){
     if(mapMarks._ring){try{LMAP.removeLayer(mapMarks._ring);}catch(e){}}
     mapMarks._ring=L.circle(me,{radius:(cardY||300)*0.9144,color:'#ffd75e',weight:2.5,opacity:.85,fill:false,dashArray:'10 8'}).addTo(LMAP);
     if(!(amnesiaOn(S.course.id)&&frameAround(me,FRAME_YDS,document.getElementById('holemap')))){
-      try{LMAP.fitBounds(mapMarks._ring.getBounds().pad(0.10));}catch(e){}
+      try{fitOurs(mapMarks._ring.getBounds().pad(0.10));}catch(e){}
     }
     return true;
   }catch(e){return false;}
@@ -8994,8 +9013,8 @@ function adoptMeAsRef(pos){
   }
   try{
     if(LMAP){
-      if(mapMarks._ring&&mapMarks._ring.getBounds)LMAP.fitBounds(mapMarks._ring.getBounds().pad(0.12),{animate:false});
-      else LMAP.setView(pos,LMAP.getZoom()||16,{animate:false});
+      if(mapMarks._ring&&mapMarks._ring.getBounds)fitOurs(mapMarks._ring.getBounds().pad(0.12),{animate:false});
+      else{LMAP.setView(pos,LMAP.getZoom()||16,{animate:false});LMAP._btAgain=null;}
     }else if(GMAP){GMAP.setCenter({lat:pos[0],lng:pos[1]});}
   }catch(e){}
 }
@@ -9095,9 +9114,10 @@ function initGreensMap(el){
   const pts=greensPts();
   LMAP=L.map(el,{zoomControl:false,attributionControl:false,doubleClickZoom:false});
   camBegin();
+  camFollowSize(LMAP,el);
   NAIPL=S.course&&naipOn(S.course.id)?naipLayer().addTo(LMAP):null;
   satLayer({zIndex:2}).addTo(LMAP);
-  LMAP.fitBounds(L.latLngBounds(pts).pad(0.12));
+  fitOurs(L.latLngBounds(pts).pad(0.12));
   const dots={};let meDot=null;
   const paint=()=>{
     const st=greensState;
@@ -9281,6 +9301,7 @@ async function initHoleMap(){
   const canRotate=!!L.Map.prototype.setBearing;
   LMAP=L.map(el,canRotate?{zoomControl:false,attributionControl:false,doubleClickZoom:false,rotate:true,rotateControl:false,touchRotate:false,zoomSnap:0}:{zoomControl:false,attributionControl:false,doubleClickZoom:false});
   camBegin();
+  camFollowSize(LMAP,el);
   NAIPL=S.course&&naipOn(S.course.id)?naipLayer().addTo(LMAP):null;
   if(S.course&&!naipOn(S.course.id))setTimeout(()=>{try{naipEnsure(S.course);}catch(e){}},1200);
   const sat=satLayer({zIndex:2}).addTo(LMAP);
@@ -9381,8 +9402,12 @@ async function initHoleMap(){
       const d2=lGreen.getElement()&&lGreen.getElement().querySelector('.aimdot');
       if(d2)d2.style.color=mapMarks.aimC?'#ff8a3d':'#ffffff';
     };
-    LMAP.fitBounds(L.latLngBounds((hasPath?geo.path:[]).concat(greenPoly||[greenC])),{padding:[36,36]});
-    if(!hasPath){try{LMAP.setZoom(Math.min(LMAP.getZoom(),18));}catch(e){}}
+    const fitHole=o=>{
+      LMAP.fitBounds(L.latLngBounds((hasPath?geo.path:[]).concat(greenPoly||[greenC])),Object.assign({padding:[36,36]},o));
+      if(!hasPath){try{LMAP.setZoom(Math.min(LMAP.getZoom(),18),o);}catch(e){}}
+    };
+    fitHole(browserTab()?{animate:false}:undefined);
+    LMAP._btAgain=()=>fitHole({animate:false});
     if(hasPath&&canRotate)orientGreenUp(geo.path[0],greenC,greenPoly,geo.path,el);
     mapMarks={greenC,greenPoly,pinC:pinNow?pinNow.pc:null,ref:hasPath?geo.path[0]:greenC,mePos:null,aimC:null,aimHome,aimPaint,_ask:lAsk};
     mapMarks.setPin=()=>{pinNow=pinWhere();drawFlag();mapMarks.pinC=pinNow?pinNow.pc:null;
@@ -9423,7 +9448,7 @@ async function initHoleMap(){
     if(cardY){
       mapMarks._ring=L.circle(c,{radius:cardY*0.9144,color:'#ffd75e',weight:2.5,opacity:.85,fill:false,dashArray:'10 8'}).addTo(LMAP);
       if(!(amnFrame&&frameAround(c,FRAME_YDS,el))){
-        try{LMAP.fitBounds(mapMarks._ring.getBounds().pad(0.12),{animate:false});}catch(e){}
+        try{fitOurs(mapMarks._ring.getBounds().pad(0.12),{animate:false});}catch(e){}
       }
       mapMarks._ringMode=true;mapMarks._cardY=cardY;
       const s2=sub();if(s2)s2.textContent=mapMarks._noMapSub=geoErr===NO_SIGNAL_MAP?`${NO_SIGNAL_MAP} The card says ${ydDisp(cardY)}${uLbl()}.`:`no map here — card says ${ydDisp(cardY)}${uLbl()} (${esc(tset.name)}). The green sits ON the gold ring: two-finger rotate to look${(amnFrame&&cardY>FRAME_YDS/2)?', pinch out to reach the ring':''}, tap it when you spot it.`;
