@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cU/oNu0e8vOiS66ZQLG91r+wT4cbRhtwSQjtNkzNf3E=' 'sha256-CEPIET3YSvzf3+Mip/xJfCCba/Xs1iiTVAJgCFMEa7E=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cU/oNu0e8vOiS66ZQLG91r+wT4cbRhtwSQjtNkzNf3E=' 'sha256-wa/hj6Hfxb5O9+yLcUGtPf20fQFcrlFDfL8xuJf0Ey0=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2218,7 +2218,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1798074091';
+const BUILD='1798355882';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -4002,7 +4002,8 @@ function lobbyRetry(){lobbyDownSince=Date.now()-1;lobbyClose();lobbyConnect();re
 let myCoords=(()=>{try{const v=JSON.parse(localStorage.getItem('wolfLastCoords'));return (v&&v.c)||null;}catch(e){return null;}})();
 let myCoordsAt=0;
 function cacheCoords(c){myCoords=c;myCoordsAt=Date.now();try{localStorage.setItem('wolfLastCoords',JSON.stringify({c,ts:Date.now()}));}catch(e){}try{if(nearbySaveDue())setTimeout(nearbySave,4000);}catch(e){}
-  try{if(!helloFixAt||Date.now()-helloFixAt>15*60000)sendHello();}catch(e){}}
+  try{if(!helloFixAt||Date.now()-helloFixAt>15*60000)sendHello();}catch(e){}
+  try{if(geoState==='denied'&&S.screen!=='map')geoOn();}catch(e){}}
 function btMode(){
   try{
     if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)return 'app';
@@ -4113,8 +4114,8 @@ function sendHello(){
 function grabCoords(){
   if(!navigator.geolocation)return;
   navigator.geolocation.getCurrentPosition(
-    p=>{cacheCoords([p.coords.latitude,p.coords.longitude]);sendHello();},
-    ()=>{},{timeout:8000,maximumAge:300000});
+    p=>{geoOn();cacheCoords([p.coords.latitude,p.coords.longitude]);sendHello();},
+    geoNo,{timeout:8000,maximumAge:300000});
 }
 function saveMe(){
   const n=document.getElementById('meName'),x=document.getElementById('meIdx'),e=document.getElementById('meEmail');
@@ -4559,11 +4560,11 @@ function shellRoundSync(){
   try{
     if(shellRoundOn&&!shellLiveRound())shellRound('ended');
     const want=shellLiveRound()&&S.screen!=='map'&&!!navigator.geolocation;
-    if(want&&shellWatch==null)shellWatch=navigator.geolocation.watchPosition(p=>shellGpsTick([p.coords.latitude,p.coords.longitude]),()=>{},{enableHighAccuracy:true,maximumAge:5000});
+    if(want&&shellWatch==null)shellWatch=navigator.geolocation.watchPosition(p=>{if(geoState!=='ok')geoOn();shellGpsTick([p.coords.latitude,p.coords.longitude]);},()=>{},{enableHighAccuracy:true,maximumAge:5000});
     else if(!want&&shellWatch!=null){navigator.geolocation.clearWatch(shellWatch);shellWatch=null;}
   }catch(e){}
 }
-function shellRound(op,info){if(op==='started')shellRoundOn=true;else if(op==='ended')shellRoundOn=false;try{const sh=nativeShell();if(sh&&sh.round&&typeof sh.round[op]==='function')sh.round[op](info);}catch(e){}}
+function shellRound(op,info){if(op==='started')shellRoundOn=true;else if(op==='ended')shellRoundOn=false;try{const sh=nativeShell();if(sh&&sh.platform==='android'&&op!=='ended'&&geoState!=='ok')return;if(sh&&sh.round&&typeof sh.round[op]==='function')sh.round[op](info);}catch(e){}}
 function shellRoundInfo(text){
   const h=(S.round&&S.round.cur)||0;
   const par=(S.course&&S.course.holes&&S.course.holes[h]&&S.course.holes[h].par)||'';
@@ -7315,41 +7316,93 @@ function pinAnswer(i){
   try{stat('pin_color',{course:S.course.id,hole:mapHole+1,c:i});}catch(e){}
 }
 let geoPrimed=false,geoState='unknown';
-function primeGeo(cb){
+function primeGeo(cb,tapped){
   if(!navigator.geolocation){geoState='denied';if(cb)cb();return;}
-  geoPrimed=true;
+  geoPrimed=true;const was=geoState;
   if(geoState!=='ok')geoState='waiting';
   navigator.geolocation.getCurrentPosition(
-    p=>{geoState='ok';cacheCoords([p.coords.latitude,p.coords.longitude]);
+    p=>{geoOn();cacheCoords([p.coords.latitude,p.coords.longitude]);
         if(S.screen==='map')mapGeoNote();if(cb)cb();},
-    e=>{geoState=(e&&e.code===1)?'denied':'waiting';
+    e=>{geoState=geoErr(e,was,tapped);
         if(S.screen==='map')mapGeoNote();if(cb)cb();},
     {enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+}
+let geoTries=0;
+function geoCanReask(){try{return !nativeShell()&&/Apple/.test(navigator.vendor||'');}catch(e){return false;}}
+function geoOn(){
+  const was=geoState;geoState='ok';geoTries=0;
+  if(was==='ok')return;
+  helpSayAgain();
+  const sh=nativeShell();if(shellRoundOn&&sh&&sh.platform==='android')shellRound('started',shellRoundInfo());
+}
+function geoNo(e){if(geoErr(e)==='denied')geoState='denied';}
+let geoPhoneOff=false;
+function geoErr(e,was,tapped){
+  const c=e&&e.code,sh=nativeShell(),an=!!sh&&sh.platform==='android';
+  geoPhoneOff=an&&c===2&&/turned off/i.test(e.message||'');
+  return c===1||geoPhoneOff||(c===2&&sh&&!an&&(was==='denied'||tapped))?'denied':'waiting';
+}
+function geoFresh(){
+  if(geoState!=='denied'||!geoCanReask()||!navigator.geolocation)return;
+  try{
+    const old=document.getElementById('geoFrame');if(old)old.remove();
+    const f=document.createElement('iframe');f.id='geoFrame';f.style.display='none';f.tabIndex=-1;f.setAttribute('aria-hidden','true');
+    document.body.appendChild(f);
+    const g=f.contentWindow.navigator.geolocation;
+    if(g)Object.defineProperty(navigator,'geolocation',{value:g,configurable:true});
+  }catch(e){}
+}
+function geoAsk(cb,auto){
+  if(!auto||geoTries)geoFresh();
+  let said='';
+  primeGeo(()=>{
+    if(said===geoState)return;said=geoState;
+    if(geoState==='ok'){
+      if(S.screen==='map')try{
+        if(mapWatch!=null)navigator.geolocation.clearWatch(mapWatch);
+        mapWatch=null;startMapGps();
+      }catch(e){}
+    }else if(geoState==='denied'&&!auto)geoTries++;
+    if(S.screen==='map')mapGeoNote();
+    helpSayAgain();
+    if(cb)cb();
+  },!auto);
+}
+function locFixSay(short){
+  let ua='',touch=0;try{ua=navigator.userAgent||'';touch=navigator.maxTouchPoints||0;}catch(e){}
+  const sh=nativeShell(),dev=/iPhone|iPod/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&touch>1)?'iPad':'';
+  const v=+((ua.match(/Version\/(\d+)/)||ua.match(/ OS (\d+)_/)||[])[1]||99),apps=v<18?'':'Apps › ';
+  const steps=t=>t.replace(/ /g,'\u00a0').replace(/›\u00a0|\|/g,x=>x==='|'?' ':'› ');
+  const other=/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo|GSA\/|FBAN|FBAV|Instagram|Line\/|Twitter/.test(ua);
+  const tab=!sh&&!btStandalone();
+  if(dev&&(sh||!other)){
+    if(short)return steps(geoTries&&geoTries%2===0?`Still off?|${dev} Settings › Privacy & Security › Location Services${tab?' › Safari Websites':''}`
+      :`${dev} Settings › ${apps}${sh?'Battle Tees › Location':'Safari › Location › Allow'}`);
+    return `In your ${dev}’s Settings app, go to ${apps}${sh?'Battle Tees › Location and pick While Using the App':'Safari, scroll down to Location and pick Allow'}. Still off? ${tab?'Under Privacy & Security, turn on Location Services and set Safari Websites to While Using the App.':'Turn on Location Services under Privacy & Security.'}`;
+  }
+  if(sh&&sh.platform==='android'){
+    if(geoPhoneOff)return short?steps('Phone Settings › Location › On'):'In your phone’s Settings app, open Location and turn it on.';
+    return short?steps('Phone Settings › Apps › Battle Tees › Permissions'):'In your phone’s Settings app, go to Apps › Battle Tees › Permissions › Location and allow it.';
+  }
+  return short?'Still off: turn it on in Settings › Location Services, then tap':'Turn it on in Settings › Location Services, then try again.';
 }
 function mapGeoNote(){
   const s2=document.getElementById('fmbsub');
   if(!s2||S.screen!=='map')return;
+  const how=geoState==='denied'&&geoTries>0&&!(mapMarks&&mapMarks.mePos);
+  s2.style.maxHeight=how?'none':'2.7em';
+  s2.style.textWrap='balance';
   if(mapMarks&&mapMarks.mePos)return;
   if(mapMarks&&mapMarks._preview)return;
   const tap=t=>`<span role="button" onclick="geoRetry()" style="cursor:pointer;text-decoration:underline;text-underline-offset:2px">${t}</span>`;
-  if(geoState==='denied')s2.innerHTML=tap(geoRetried?'Still off: turn it on in Settings › Location Services, then tap':'📍 Location off · tap to turn on');
-  else if(geoState==='waiting')s2.innerHTML=tap('Waiting for GPS… · tap to retry');
+  if(geoState==='denied')s2.innerHTML=tap(how?locFixSay(true):'📍 Location off\u00a0· tap to turn on');
+  else if(geoState==='waiting')s2.innerHTML=tap('Waiting for GPS…\u00a0· tap to retry');
 }
-let geoRetried=false;
-function geoRetry(){
-  geoRetried=true;
-  primeGeo(()=>{
-    if(geoState==='ok'){
-      geoRetried=false;
-      try{if(mapWatch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(mapWatch);}catch(e){}
-      mapWatch=null;
-      if(S.screen==='map')try{startMapGps();}catch(e){}
-    }
-    try{stat('geo_retry',{state:geoState});}catch(e){}
-  });
+function geoRetry(auto){
+  geoAsk(()=>{try{stat('geo_retry',{state:geoState,n:geoTries});}catch(e){}},auto);
   mapGeoNote();
 }
-try{document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&S.screen==='map'&&geoPrimed&&geoState!=='ok')setTimeout(geoRetry,600);}catch(e){}});}catch(e){}
+try{document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&S.screen==='map'&&geoPrimed&&geoState!=='ok')setTimeout(()=>geoRetry(true),600);}catch(e){}});}catch(e){}
 let coursePreview=null;
 function openCoursePreview(i){
   const c=S.courses[i];if(!c)return;
@@ -8952,7 +9005,7 @@ function startMapGps(){
   mapGeoNote();
   mapWatchAt=Date.now();
   mapWatch=navigator.geolocation.watchPosition(p=>{
-    geoState='ok';
+    geoOn();
     mapFixAt=Date.now();mapFixAcc=Math.round(p.coords.accuracy||0)||null;
     const pos=[p.coords.latitude,p.coords.longitude];
     cacheCoords(pos);
@@ -8978,8 +9031,8 @@ function startMapGps(){
     updateFMB(pos,'yards from you');
     if(trackShot&&trackShot.hole===mapHole)updateTrackBtn();
   },e=>{
-    if(e&&e.code===1){geoState='denied';mapGeoNote();}
-    else if(!mapMarks.mePos){geoState='waiting';mapGeoNote();}
+    const st=geoErr(e,geoState);
+    if(st==='denied'||!mapMarks.mePos){geoState=st;mapGeoNote();}
   },{enableHighAccuracy:true,maximumAge:3000});
 }
 let greensState=null;
@@ -12785,7 +12838,8 @@ const HELP_KINDS={
 function helpFixSay(x){
   return x.replace('%ACC',typeof mapFixAcc!=='undefined'&&mapFixAcc?`Your GPS is within about ${Math.round(mapFixAcc*1.09361)} yards right now.`:'')
     .replace('%SYNC',!(S.share&&S.share.on)?'This round isn’t shared, so scores stay on this phone.':sockOpen?'This phone is connected now. Scores you enter go to the group in a few seconds.':'This phone is waiting for signal. Every score you enter is kept and goes to the group when the signal returns.')
-    .replace('%LOC',geoState==='denied'?'Location is off for Battle Tees on this phone.':'Location looks on. If the dot is wrong, step out from under trees or a cart roof for a few seconds.');
+    .replace('%LOC',geoState==='denied'?'Location is off for Battle Tees on this phone.'+(geoTries||!geoCanReask()?' '+locFixSay():''):geoState==='ok'?'Location looks on. If the dot is wrong, step out from under trees or a cart roof for a few seconds.'
+      :'No location yet. Step out from under trees or a cart roof, then tap below and pick Allow if your phone asks.');
 }
 let manualForce={};
 function helpFixGo(){const u=helpUI,K=u&&HELP_KINDS[u.step],f=K&&u.pick!=null&&K.picks[u.pick].fix;if(!f||!f.act)return;
@@ -12800,7 +12854,16 @@ function helpManual(){
   setTimeout(()=>turnOn(24),150);
 }
 function helpTees(){closeHelp();try{stat('help_fix',{k:'tees'});askTee(()=>{},'Your tees','Your strokes and yardages follow the tees you play.');}catch(e){}}
-function helpLocation(){closeHelp();try{stat('help_fix',{k:'loc'});primeGeo();}catch(e){}}
+function helpLocation(){
+  try{stat('help_fix',{k:'loc'});}catch(e){}
+  if(geoState==='ok')closeHelp();
+  const u=helpUI;
+  geoAsk(()=>{if(helpUI!==u||geoState!=='ok')return;const t=document.getElementById('helpText');if(!(t&&t.value.trim()))closeHelp();});
+}
+function helpSayAgain(){
+  const u=helpUI,K=u&&HELP_KINDS[u.step],f=K&&u.pick!=null&&K.picks[u.pick].fix,el=f&&document.getElementById('helpSay');
+  if(el)el.textContent=helpFixSay(f.say);
+}
 function helpChipHTML(where){
   return `<button class="helpchip" aria-label="Help or report a problem" title="Help or report a problem" onclick="openHelp('${where}')">?</button>`;
 }
@@ -12860,7 +12923,7 @@ function helpPaint(){
     const q=K.q.replace('%H',h!=null?String(h+1):'this');
     body=`<div style="font-weight:700;margin:2px 0 8px">${esc(q)}</div>
       <div class="helppicks">${K.picks.map((x,i)=>`<button class="ghost${u.pick===i?' sel':''}" aria-pressed="${u.pick===i}" onclick="helpPick(${i})">${esc(x.t)}</button>`).join('')}</div>
-      ${u.pick!=null&&K.picks[u.pick].fix?(f=>`<div class="helpfix"><b>Try this now</b><div>${esc(helpFixSay(f.say))}</div>${f.btn?`<button class="big" onclick="helpFixGo()">${esc(f.btn)}</button>`:''}</div>`)(K.picks[u.pick].fix):''}
+      ${u.pick!=null&&K.picks[u.pick].fix?(f=>`<div class="helpfix"><b>Try this now</b><div id="helpSay">${esc(helpFixSay(f.say))}</div>${f.btn?`<button class="big" onclick="helpFixGo()">${esc(f.btn)}</button>`:''}</div>`)(K.picks[u.pick].fix):''}
       <textarea id="helpText" class="hfField" maxlength="500" rows="3" placeholder="Anything else? (optional)"></textarea>
       <div class="helpwho"><b>So we can write back</b>
         <label><span>Name</span><input id="helpName" class="hfField" maxlength="24" autocomplete="name" value="${esc(helpWho().name)}" oninput="helpWhoKeep()"></label>
@@ -12903,7 +12966,7 @@ function helpJoinHTML(){
   const up=relayUp();
   out.push(line(up,up?'Connected to Battle Tees':'<b>No connection right now.</b> Joining needs signal. Your scores are safe on this phone.',up?'':`<button class="ghost hjBtn" onclick="helpJoinRetry()">Try again</button>`));
   const locOff=geoState==='denied',noFix=!nearFix();
-  out.push(line(!locOff&&!noFix,locOff?'<b>Location is off</b> for Battle Tees, so players near you can’t find you.':noFix?(u.locWait?'Finding your location…':'<b>No location yet.</b> Players near you find you by it.'):'Location on',
+  out.push(line(!locOff&&!noFix,locOff?'<b>Location is off</b> for Battle Tees, so players near you can’t find you.'+(geoTries?' '+locFixSay():''):noFix?(u.locWait?'Finding your location…':'<b>No location yet.</b> Players near you find you by it.'):'Location on',
     (locOff||noFix)?`<button class="ghost hjBtn" onclick="helpJoinLoc()">Turn location on</button>`:''));
   const inv=liveInvites().filter(i=>!(S.share&&S.share.on&&i.code===S.share.code));
   const near=(u.near||[]).filter(c=>!inv.some(i=>i.code===c.code)&&!nearLets.some(l=>l.from===c.code));
@@ -12934,7 +12997,7 @@ function helpJoinHTML(){
   return `<div class="hjWrap">${out.join('')}</div>`;
 }
 function helpJoinRetry(){try{lobbyRetry();}catch(e){}setTimeout(()=>{if(helpUI)helpJoinScan();},1500);helpPaint();}
-function helpJoinLoc(){try{stat('help_fix',{k:'join_loc'});}catch(e){}if(helpUI)helpUI.locWait=true;helpPaint();primeGeo(()=>{if(helpUI)helpJoinScan();});}
+function helpJoinLoc(){try{stat('help_fix',{k:'join_loc'});}catch(e){}if(helpUI)helpUI.locWait=true;helpPaint();geoAsk(()=>{if(helpUI)helpJoinScan();});}
 function helpArm(code){
   if(!helpInRound()||armJoinSwap===code)return false;
   guardedJoin(code);helpPaint();setTimeout(()=>{if(helpUI)helpPaint();},4100);return true;
@@ -14756,10 +14819,11 @@ function preCourseStart(){
   if(myCoords&&isFinite(myCoords[0])&&Date.now()-myCoordsAt<300000){preCourseResolve();return;}
   if(!navigator.geolocation){preCourse={status:'none',pick:null};return;}
   navigator.geolocation.getCurrentPosition(
-    p=>{cacheCoords([p.coords.latitude,p.coords.longitude]);preCourseResolve();try{sendHello();}catch(e){}},
-    ()=>{preCourse={status:'none',pick:null};},
+    p=>{geoOn();cacheCoords([p.coords.latitude,p.coords.longitude]);preCourseResolve();try{sendHello();}catch(e){}},
+    e=>{geoNo(e);preCourse={status:'noloc',pick:null};preCourseSay();},
     {enableHighAccuracy:true,timeout:12000,maximumAge:120000});
 }
+function preCourseSay(){const el=document.getElementById('preSay');if(el)el.outerHTML=preCourseHTML();}
 function preMi(mi){return mi<0.1?'right here':mi<10?mi.toFixed(1)+' mi':Math.round(mi)+' mi';}
 async function preCourseResolve(){
   if(!preCourse||!myCoords)return;
@@ -14789,7 +14853,8 @@ function preCourseApply(){
 }
 function preCourseHTML(){
   if(!preCourse||(wiz&&wiz.courseTouched))return '';
-  if(preCourse.status==='looking')return `<div class="tiny mt">📍 Finding the nearest course…</div>`;
+  if(preCourse.status==='looking')return `<div class="tiny mt" id="preSay">📍 Finding the nearest course…</div>`;
+  if(preCourse.status==='noloc')return geoState==='ok'||finder.status!=='idle'?'':`<div class="tiny mt" id="preSay">📍 ${geoState==='denied'?'Location is off. Tap Find nearest to turn it on.':'No location yet. Tap Find nearest to try again.'}</div>`;
   const p=preCourse.pick;
   if(!p||!S.course||S.course.id!==p.id)return '';
   return `<div class="tiny mt" style="color:var(--green-ink);font-weight:700">📍 Nearest — ${esc(p.name)}, ${preMi(p.mi)}. Tap another course to change it.</div>`;
@@ -16218,7 +16283,7 @@ function courseFinderHTML(noBlank){
       ${finder.choices.map(x=>findRowHTML(x.row,x.mi,x.own)).join('')}
       <button class="ghost mt" onclick="cancelFind()">Cancel</button></div>`:''}
     ${finder.status==='error'?`<div class="banner carry mt">${esc(finder.error)}</div>
-      <div style="display:flex;gap:6px"><button class="ghost" onclick="addBlankCourse()">Start blank instead</button>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${finder.loc?`<button class="ghost" onclick="addCourse()">Try again</button>`:''}<button class="ghost" onclick="addBlankCourse()">Start blank instead</button>
       <button class="ghost" onclick="cancelFind()">Dismiss</button></div>`:''}`;
 }
 function courseRowHTML(x,forPick){
@@ -16888,11 +16953,20 @@ let finder={status:'idle',choices:[],error:''};
 function cancelFind(){finder={status:'idle',choices:[],error:''};render();}
 const FIND_NEAR_N=10,FIND_NEAR_MI=100;
 function addCourse(){
+  const again=geoState==='denied';geoFresh();
   finder={status:'locating',choices:[],error:''};render();
   if(!navigator.geolocation){finder={status:'error',error:'Location is not available on this device.'};render();return;}
   navigator.geolocation.getCurrentPosition(
-    pos=>{cacheCoords([pos.coords.latitude,pos.coords.longitude]);findCoursesNear(pos.coords.latitude,pos.coords.longitude);},
-    err=>{if(finder.status!=='locating')return;finder={status:'error',error:'Location unavailable — '+err.message};render();},
+    pos=>{
+      geoOn();cacheCoords([pos.coords.latitude,pos.coords.longitude]);
+      if(finder.loc&&S.screen!=='map')finder={status:'locating',choices:[],error:''};
+      findCoursesNear(pos.coords.latitude,pos.coords.longitude);
+    },
+    err=>{
+      const off=geoErr(err,geoState,true)==='denied';geoNo(err);if(finder.status!=='locating')return;
+      finder={status:'error',loc:true,error:!off?'Location unavailable — '+err.message
+        :(err.code===1||geoPhoneOff?'Location is off. ':'No location. ')+(!again&&geoCanReask()?'Tap Try again, then Allow.':locFixSay())};render();
+    },
     {enableHighAccuracy:true,timeout:10000,maximumAge:60000}
   );
 }
@@ -18248,11 +18322,11 @@ function fixPlease(off){
 }
 function fixTake(tapped){
   if(!navigator.geolocation){fixAsk=null;render();return;}
-  if(tapped){fixAsk='busy';render();}
+  if(tapped){geoFresh();fixAsk='busy';render();}
   navigator.geolocation.getCurrentPosition(p=>{
-    cacheCoords([p.coords.latitude,p.coords.longitude]);sendHello();
+    geoOn();cacheCoords([p.coords.latitude,p.coords.longitude]);sendHello();
     if(tapped)setTimeout(()=>{if(fixAsk==='busy'){fixAsk=liveInvites().length?null:'none';render();if(fixAsk==='none')setTimeout(()=>{if(fixAsk==='none'){fixAsk=null;render();}},6000);}},5000);
-  },()=>{if(tapped){fixAsk='denied';render();}},{timeout:10000,maximumAge:60000});
+  },e=>{geoNo(e);if(tapped){fixAsk='denied';render();}},{timeout:10000,maximumAge:60000});
 }
 function fixAskHTML(){
   if(!fixAsk||(S.share&&S.share.on)||liveInvites().length)return '';
@@ -18269,7 +18343,7 @@ function inviteFixCheck(){
     const me=(S.me&&S.me.name||'').trim().toLowerCase();if(!me)return;
     const byName=(invites||[]).some(i=>i.at&&i.at.lat!=null&&!((i.to||{}).pids||[]).includes(S.me&&S.me.pid)&&((i.to||{}).names||[]).some(n=>String(n).trim().toLowerCase()===me));
     if(!byName||!navigator.geolocation)return;
-    navigator.geolocation.getCurrentPosition(p=>{cacheCoords([p.coords.latitude,p.coords.longitude]);sendHello();render();},()=>{},{timeout:8000,maximumAge:60000});
+    navigator.geolocation.getCurrentPosition(p=>{geoOn();cacheCoords([p.coords.latitude,p.coords.longitude]);sendHello();render();},()=>{},{timeout:8000,maximumAge:60000});
   }catch(e){}
 }
 function liveInvites(){
