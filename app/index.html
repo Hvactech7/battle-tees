@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-tHwW49IJM0mNGkEZDi+7fxVKE+fk26n/y58IDJ3Kacc=' 'sha256-2DZsRXOUgGvYb7N/EWbOmh2bEh70ItCeZgDC2nq8lA4=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-rS2zt/PrNfaX06kAmvcTus1m0rB+Ckh3kEXFj7UZvMg=' 'sha256-3748o3sgE0UGBD8CDxNTdHb1L5yVkb+pqPxm1F/57Cs=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -55,7 +55,7 @@
     --ink:#eae3cf; --ink2:#b0a88f; --ink3:#807a67;
     --line:#38445e; --bg:#0f1522; --card:#1b2433;
     --red:#e8604f; --red-lt:#391410;
-    --elec:#4aa8ff; --elec-mid:#7cc3ff; --elec-dk:#0e3d75; --elec-lt:#122a44;
+    --elec:#4aa8ff; --elec-on:#071a30; --elec-mid:#7cc3ff; --elec-dk:#0e3d75; --elec-lt:#122a44;
     --field:#0d1420; --green-ink:#c9a227; --good:#7fd49a; --good2:#9fe8b8; --warm:#ff9b3d;
     --rk1:#e8c552; --rk2:#b8c2d4; --rk3:#c98d5a; --rk4:#7d8494;
   }
@@ -108,6 +108,9 @@
   button.hb.ghost{font-size:15.6px}
   button.ghost{background:var(--card);border:2px solid var(--green);border-radius:8px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--green-ink);font-family:inherit;box-shadow:2px 2px 0 var(--green)}
   button.ghost:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--green)}
+  button.ghost.asbig{display:block;width:100%;padding:14px;font-size:16px;line-height:1.21;border-radius:10px;box-shadow:3px 3px 0 var(--green)}   
+  button.ghost.asbig.long{padding:10px 6px;font-size:min(16px,3.5vw);min-height:51.5px}   
+  button.ghost.asbig:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--green)}
   button.ghost.sel{background:var(--elec-lt);border-color:var(--elec);color:var(--elec-mid);box-shadow:2px 2px 0 var(--elec-dk)}
   button.ghost.danger{background:var(--red);color:#fff2ef;border-color:#7f1f16;box-shadow:2px 2px 0 #7f1f16}
   button.ghost.danger:active{box-shadow:1px 1px 0 #7f1f16}
@@ -546,6 +549,11 @@
   .stroke-ph{font-size:40px;margin:0 16px 0 0;flex:none;filter:drop-shadow(0 0 6px rgba(201,162,39,.5))}
   .scorebar.rowmine{background:rgba(74,168,255,.10);border:1.5px solid rgba(74,168,255,.45);border-radius:10px;margin:3px -7px;padding:6px 7px}
   .scorebar.rowlocked{opacity:.55}
+  .scorebar.shut,.scorebar.shut b,.scorebar.shut .tiny,.scorebar.shut .tiny *,.scorebar.shut .val{color:var(--ink3)}
+  .scorebar.shut.rowmine{background:none;border-color:var(--line)}
+  .scorebar.shut .stepper button{color:var(--ink3);border-color:var(--line);background:none;box-shadow:none}
+  .scorebar.shut .stepper button:active{transform:none}
+  button.ghost.editing{border-color:transparent;background:none;box-shadow:none;color:var(--ink2);opacity:1}
   .vtabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:3px;-webkit-overflow-scrolling:touch}
   .vtabs button{flex:none;white-space:nowrap}
   .nine-ph{font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:54px;color:var(--elec);width:84px;text-align:center;flex:none;text-shadow:0 0 14px rgba(74,168,255,.65)}
@@ -576,6 +584,33 @@
   .sc .scm.bog{border:1.8px solid var(--amber);color:var(--amber)}
   .sc .scm.dbl{border:1.8px solid var(--red);box-shadow:0 0 0 2.2px var(--card),0 0 0 3.8px var(--red);color:var(--red)}
   .sc td.e{color:var(--ink3);font-weight:400}
+  .rcard{padding:9px 8px 8px}
+  .rchead{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 2px 5px 4px}
+  .rcard h2{margin:0;white-space:nowrap}
+  .rcard h2 span{display:block;text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;margin-top:2px}
+  .rcseg{display:flex;gap:6px;flex:none}
+  .rcseg button{min-height:36px;padding:6px 10px;font-size:14px;white-space:nowrap}
+  .rcseg button:not(.sel){color:var(--ink3);border-color:var(--line);box-shadow:2px 2px 0 rgba(0,0,0,.2)}
+  .rcard .sc-wrap{overflow:hidden}
+  .rcard .sc{table-layout:fixed}
+  .rcard .sc th,.rcard .sc td{min-width:0}
+  .rcard .sc th{padding:3px 0}
+  .rcard .sc th:last-child{width:32px}
+  .rcard .sc.two th:nth-last-child(2){width:28px}
+  .rcard .sc td{font-size:17px;padding:2px 0;line-height:1.2;cursor:pointer}
+  .rcard .sc .nm{width:52px;min-width:0;max-width:none;font-size:12.5px;padding-right:4px}
+  .rcard .sc td.nm.tm{white-space:normal;font-size:11.5px;line-height:1.15}
+  .rcard .sc .parrow td{font-size:15px;padding:2px 0}
+  .rcard .sc .hcprow td{font-size:12px;padding:0 0 2px}
+  .rcard .sc td.tt{font-size:17px;line-height:1}
+  .rcard .sc td.tot{font-size:15.5px;padding:0}                       
+  .rcard .sc td.tot span{display:block;font-size:10.5px;line-height:1}
+  .rcard .sc .scm{width:min(23px,5.6vw);height:min(23px,5.6vw)}
+  .rcard .sc .scm.eag{box-shadow:0 0 0 1.4px var(--card),0 0 0 2.7px var(--good2)}
+  .rcard .sc .scm.dbl{box-shadow:0 0 0 1.4px var(--card),0 0 0 2.7px var(--red)}
+  .sc.at0 tr>:nth-child(2),.sc.at1 tr>:nth-child(3),.sc.at2 tr>:nth-child(4),.sc.at3 tr>:nth-child(5),.sc.at4 tr>:nth-child(6),.sc.at5 tr>:nth-child(7),.sc.at6 tr>:nth-child(8),.sc.at7 tr>:nth-child(9),.sc.at8 tr>:nth-child(10){background:var(--elec-lt)}
+  .rcard .sc.at0 tr:first-child>:nth-child(2),.rcard .sc.at1 tr:first-child>:nth-child(3),.rcard .sc.at2 tr:first-child>:nth-child(4),.rcard .sc.at3 tr:first-child>:nth-child(5),.rcard .sc.at4 tr:first-child>:nth-child(6),.rcard .sc.at5 tr:first-child>:nth-child(7),.rcard .sc.at6 tr:first-child>:nth-child(8),.rcard .sc.at7 tr:first-child>:nth-child(9),.rcard .sc.at8 tr:first-child>:nth-child(10){background:var(--elec);color:var(--elec-on);border-radius:6px 6px 0 0}
+  .rcard .sc.at0 .hcprow>:nth-child(2),.rcard .sc.at1 .hcprow>:nth-child(3),.rcard .sc.at2 .hcprow>:nth-child(4),.rcard .sc.at3 .hcprow>:nth-child(5),.rcard .sc.at4 .hcprow>:nth-child(6),.rcard .sc.at5 .hcprow>:nth-child(7),.rcard .sc.at6 .hcprow>:nth-child(8),.rcard .sc.at7 .hcprow>:nth-child(9),.rcard .sc.at8 .hcprow>:nth-child(10){color:var(--ink2)}
   html.light{
     --green:#a8823a; --green-mid:#8a6414; --green-lt:#f3e8c8;
     --green-dk:#6e5716;
@@ -583,7 +618,7 @@
     --ink:#2a2416; --ink2:#6b6350; --ink3:#736c58;
     --line:#d8cba4; --bg:#f3eee0; --card:#fffdf6;
     --red:#c0392b; --red-lt:#f7e3e0;
-    --elec:#1f6fd0; --elec-mid:#164f9a; --elec-dk:#0e3d75; --elec-lt:#dbe9fb;
+    --elec:#1f6fd0; --elec-on:#fff; --elec-mid:#164f9a; --elec-dk:#0e3d75; --elec-lt:#dbe9fb;
     --field:#ffffff; --green-ink:#7f6214; --good:#1c7a3e; --good2:#0f5c2e; --warm:#b3540f; --gold:#8a6414;
     --rk1:#8a6414; --rk2:#5d6878; --rk3:#8a5a2e; --rk4:#6b7280;
     --ham-ink:#8a4a12; --warn-ink:#8a5a00; --gread-ink:#1c7a3e; --sight-ink:#0d6f91;
@@ -603,7 +638,38 @@
   html.light .sc td.bir{background:#e3efe3;color:#1c5c34}
   html.light .sc td.eag{background:#cde5d2;color:#1c5c34}
   html.light button.ghost.sel{color:var(--elec)}
-  html.light nav.tabs button.sel{color:var(--elec)}
+  #navd{position:fixed;inset:0;margin:0 auto;width:100%;max-width:480px;overflow:hidden;pointer-events:none;z-index:8;
+    transition:z-index 0s linear .26s;--navw:178px}
+  #navd.off{display:none}
+  #navd.open{z-index:40;transition:none}
+  #navd .navback{position:absolute;inset:0;background:rgba(6,10,16,.55);opacity:0;transition:opacity .24s}
+  #navd.open .navback{opacity:1;pointer-events:auto}
+  #navd.shut .navback{pointer-events:auto}   
+  #navd .navslide{position:absolute;right:0;top:var(--navtop,77px);display:flex;align-items:flex-start;touch-action:pan-y;
+    transform:translateX(var(--navw));transition:transform .24s cubic-bezier(.22,.8,.3,1);filter:drop-shadow(-3px 4px 7px rgba(0,0,0,.42))}
+  #navd.open .navslide{transform:none}
+  #navd .navtab{pointer-events:auto;position:relative;display:flex;align-items:center;gap:7px;height:42px;padding:0 13px 2px 12px;
+    background:#151d2c;color:#e8c552;border:2px solid #c9a227;border-top:none;border-right:none;border-radius:0 0 0 14px;
+    font:700 19px/1 Rajdhani,Inter,sans-serif;letter-spacing:.6px}
+  #navd .navtab::after{content:'';position:absolute;inset:0 0 -9px -10px}   
+  #navd .navtab svg{transition:transform .24s}
+  #navd.open .navtab svg{transform:rotate(180deg)}
+  #navd .navlist{pointer-events:auto;box-sizing:border-box;width:var(--navw);background:var(--card);border:2px solid #c9a227;border-top:none;border-right:none;
+    border-radius:0 0 0 14px;overflow:hidden;visibility:hidden;transition:visibility 0s .24s}
+  #navd.open .navlist{visibility:visible;transition:none}
+  #navd .navlist button{display:flex;align-items:center;gap:13px;width:100%;min-height:58px;padding:0 14px;background:none;border:none;
+    border-top:1px solid var(--line);color:var(--ink);font:600 18px/1.1 Inter,-apple-system,sans-serif;text-align:left}
+  #navd .navlist button:first-child{border-top:none}
+  #navd .navlist button.sel{color:var(--elec-mid);background:var(--elec-lt);box-shadow:inset 4px 0 0 var(--elec)}
+  #navd .navlist .ic{flex:none;width:27px;font-size:22px;line-height:1;text-align:center}
+  @media (prefers-reduced-motion:reduce){#navd .navslide,#navd .navback,#navd .navtab svg{transition:none}}
+  html.navon main{padding-top:54px}                                   
+  html.navplay main{padding-bottom:calc(34px + env(safe-area-inset-bottom))}   
+  html.navplay main>[data-pace]:first-child{margin:-43px 92px 21px 0}   
+  html.navon .bfNote:not(.chip){top:calc(var(--navtop,77px) + 48px)}
+  html.navup .bfNote{visibility:hidden}
+  html.navon .helpchip.onmap{top:calc(var(--navtop,77px) + 54px)}
+  html.navon .satcredit{top:calc(var(--navtop,77px) + 3px)}           
   .satcredit{position:fixed;left:max(10px,calc(50vw - 230px));top:calc(80px + env(safe-area-inset-top));z-index:5;pointer-events:none;
     font:600 10px/1.25 Inter,sans-serif;letter-spacing:.2px;color:rgba(255,255,255,.82);text-shadow:0 1px 2px rgba(0,0,0,.9);
     background:rgba(10,16,26,.38);border-radius:6px;padding:1px 5px}
@@ -659,15 +725,15 @@ function(event,__bth){this.style.display='none'
 },
 function(event,__bth){goBackClose()
 },
-function(event,__bth){closeReview()
-},
-function(event,__bth){reviewCommit()
-},
 function(event,__bth){setTopLens('gross')
 },
 function(event,__bth){setTopLens('net')
 },
-function(event,__bth){jumpHole(__bth[0])
+function(event,__bth){unconfirm(true)
+},
+function(event,__bth){closeReview()
+},
+function(event,__bth){reviewCommit()
 },
 function(event,__bth){setSegPairing('sixes',__bth[0],__bth[1])
 },
@@ -740,8 +806,6 @@ function(event,__bth){windRosePD(event)
 function(event,__bth){windRosePU()
 },
 function(event,__bth){return false
-},
-function(event,__bth){go(gpsOnly()?'setup':'hole')
 },
 function(event,__bth){mapPrev()
 },
@@ -899,11 +963,23 @@ function(event,__bth){openGamePick()
 },
 function(event,__bth){installGateSkip()
 },
-function(event,__bth){go('hole')
+function(event,__bth){navGo('map')
 },
-function(event,__bth){openMap()
+function(event,__bth){navGo('setup')
 },
-function(event,__bth){go('standings')
+function(event,__bth){navGo('hole')
+},
+function(event,__bth){navGo('standings')
+},
+function(event,__bth){navGo('home')
+},
+function(event,__bth){navGo('net')
+},
+function(event,__bth){navGo('gross')
+},
+function(event,__bth){navClose()
+},
+function(event,__bth){navToggle()
 },
 function(event,__bth){backToGamePick()
 },
@@ -1142,6 +1218,8 @@ function(event,__bth){startRangefinder()
 function(event,__bth){go('map')
 },
 function(event,__bth){endRangefinder()
+},
+function(event,__bth){go('hole')
 },
 function(event,__bth){openRoundOpts()
 },
@@ -1829,8 +1907,6 @@ function(event,__bth){chScore(__bth[0],-1)
 },
 function(event,__bth){chScore(__bth[0],1)
 },
-function(event,__bth){unconfirm(true)
-},
 function(event,__bth){nextHole()
 },
 function(event,__bth){redoPick()
@@ -1971,6 +2047,8 @@ function(event,__bth){roomFullWatch()
 },
 function(event,__bth){roomFullLeave()
 },
+function(event,__bth){jumpHole(__bth[0])
+},
 function(event,__bth){holeStatToggle((''+__bth[0]+''))
 },
 function(event,__bth){confirmHole(true)
@@ -1982,6 +2060,10 @@ function(event,__bth){set(()=>prefillNines(__bth[0]))
 function(event,__bth){this.outerHTML='<span style="font-size:34px">🎲</span>'
 },
 function(event,__bth){altAsk=true;render()
+},
+function(event,__bth){roundCardNine(__bth[0])
+},
+function(event,__bth){roundCardTap(event)
 },
 function(event,__bth){closeFullCard()
 },
@@ -2013,6 +2095,16 @@ function(event,__bth){makeMainGame((''+__bth[0]+''))
 },
 function(event,__bth){openFullCard()
 },
+function(event,__bth){setPayLens('map')
+},
+function(event,__bth){setPayLens('setup')
+},
+function(event,__bth){setPayLens('hole')
+},
+function(event,__bth){setPayLens('standings')
+},
+function(event,__bth){setPayLens('home')
+},
 function(event,__bth){setPayLens('net')
 },
 function(event,__bth){setPayLens('gross')
@@ -2025,8 +2117,8 @@ function(event,__bth){gsRun(()=>{return __btRun(__bth[0],this,event);})
 },
 function(event,__bth){propRun(()=>{return __btRun(__bth[0],this,event);})
 }];
-var __btST={"click":{"openVerify('nagCard')":3,"vfNagLater()":4,"unlockAnswer(true)":5,"unlockAnswer(false)":6,"joinRound()":7,"joinCancelWait()":8,"lobbyRetry()":9,"askInStop()":10,"nearKeep()":14,"garminPick()":15,"btDoInstall()":16,"magRequestNew()":17,"magUI=null;render()":18,"goBackClose()":20,"closeReview()":21,"reviewCommit()":22,"setTopLens('gross')":23,"setTopLens('net')":24,"closePinAsk()":29,"event.stopPropagation()":30,"pinAnswer('c')":31,"geoRetry()":32,"openHelp('map')":33,"toggleMapCredits()":34,"clearScoreNag(true)":35,"bagAddCustom()":39,"bagToggleCustom()":40,"bagTogglePick()":41,"bagReset()":42,"clearTrackStart()":43,"cancelMark()":44,"saveShot(null)":45,"undoTrackShot()":48,"typedDone()":49,"typedLater()":50,"twinAnswer(false)":54,"twinAnswer(true)":55,"inviteFromMap()":57,"toggleWindMode()":58,"go(gpsOnly()?'setup':'hole')":62,"mapPrev()":63,"mapNext()":64,"trackShotTap()":65,"manualModeTap()":66,"mapConfirm()":67,"mapChScore(-1)":68,"showMapConfirm()":69,"mapChScore(1)":70,"toggleElevMode()":71,"closeCoursePreview()":72,"teeBtnTap()":73,"greenBtnTap()":74,"greenClashClear()":75,"greenClashKeep()":76,"declineMapInvite()":77,"acceptMapInvite()":78,"meRecenter()":79,"openGreenRead()":80,"closeGreenRead()":81,"greadSetView('2d')":82,"greadSetView('3d')":83,"greadExagNext()":84,"if(event.target===this)premiumClose()":85,"premiumSignup('elev')":86,"premiumSignup('wind')":87,"premiumClose()":88,"if(event.target===this)windDialClose()":90,"windDialMph(-1)":91,"windDialMph(1)":92,"windDialForecast()":93,"windDialDone()":94,"skipParAsk()":95,"byAnswer(true)":97,"byAnswer(false)":98,"snakeAskLater()":107,"puttBack()":116,"skipPutts('click')":120,"dismissSplash()":121,"profAskUse()":122,"profAskKeep()":123,"closeVerify()":124,"confirmVerifyCode()":125,"sendVerifyCode()":126,"sendVerifyLink()":127,"verifyUI.stage=0,render()":128,"go('')":129,"go('gate')":130,"go('home')":131,"go('bfield')":132,"go('setup')":133,"go('courses')":134,"go('players')":135,"newGamesDone()":136,"confirmGamePick()":137,"closeGamePick()":138,"openGamePick()":139,"installGateSkip()":140,"go('hole')":141,"openMap()":142,"go('standings')":143,"backToGamePick()":144,"":145,"pickToggleGame('stroke')":146,"pickToggleGame('wolf')":147,"pickToggleGame('vegas')":148,"pickToggleGame('skins')":149,"pickToggleGame('matchplay')":150,"pickToggleGame('nines')":151,"pickToggleGame('bestball')":152,"pickToggleGame('scramble')":153,"pickToggleGame('altshot')":154,"pickToggleGame('chapman')":155,"pickToggleGame('sixes')":156,"pickToggleGame('umbrella')":157,"pickToggleGame('quota')":158,"pickToggleGame('stableford')":159,"pickToggleGame('bbb')":160,"pickToggleGame('nassau')":161,"pickToggleGame('rabbit')":162,"pickToggleGame('banker')":163,"pickToggleGame('junk')":164,"pickToggleGame('snake')":165,"chooseGame('stroke')":166,"chooseGame('wolf')":167,"chooseGame('vegas')":168,"chooseGame('skins')":169,"chooseGame('matchplay')":170,"chooseGame('nines')":171,"chooseGame('bestball')":172,"chooseGame('scramble')":173,"chooseGame('altshot')":174,"chooseGame('chapman')":175,"chooseGame('sixes')":176,"chooseGame('umbrella')":177,"chooseGame('quota')":178,"chooseGame('stableford')":179,"chooseGame('bbb')":180,"chooseGame('nassau')":181,"chooseGame('rabbit')":182,"chooseGame('banker')":183,"chooseGame('junk')":184,"chooseGame('snake')":185,"showRules('stroke')":186,"showRules('wolf')":187,"showRules('vegas')":188,"showRules('skins')":189,"showRules('matchplay')":190,"showRules('nines')":191,"showRules('bestball')":192,"showRules('scramble')":193,"showRules('altshot')":194,"showRules('chapman')":195,"showRules('sixes')":196,"showRules('umbrella')":197,"showRules('quota')":198,"showRules('stableford')":199,"showRules('bbb')":200,"showRules('nassau')":201,"showRules('rabbit')":202,"showRules('banker')":203,"showRules('junk')":204,"showRules('snake')":205,"wizChooseGame('stroke')":206,"wizChooseGame('wolf')":207,"wizChooseGame('vegas')":208,"wizChooseGame('skins')":209,"wizChooseGame('matchplay')":210,"wizChooseGame('nines')":211,"wizChooseGame('bestball')":212,"wizChooseGame('scramble')":213,"wizChooseGame('altshot')":214,"wizChooseGame('chapman')":215,"wizChooseGame('sixes')":216,"wizChooseGame('umbrella')":217,"wizChooseGame('quota')":218,"wizChooseGame('stableford')":219,"wizChooseGame('bbb')":220,"wizChooseGame('nassau')":221,"wizChooseGame('rabbit')":222,"wizChooseGame('banker')":223,"wizChooseGame('junk')":224,"wizChooseGame('snake')":225,"gsDone()":245,"saveMe()":248,"welcomeRestore();return false":249,"setTheme('light')":252,"setTheme('dark')":253,"go('settings')":254,"resumeOpenRoom()":255,"leaveShare();render()":256,"startWizard()":257,"go('stats')":258,"go('history')":259,"startRangefinder()":260,"go('map')":261,"endRangefinder()":262,"openRoundOpts()":263,"askEndRound()":264,"mergeIntoRound()":265,"cancelRound()":266,"leaveRoom()":267,"inviteFromMap();render()":268,"goGroup()":269,"daArm()":270,"daStart()":271,"daCancel()":272,"daCode()":273,"emLockConfirm()":274,"emLockSend()":275,"pkConfirm()":276,"pkSendCode()":277,"openHelp('score')":279,"closeHelp()":280,"helpStep('faq')":281,"helpStep('join')":282,"helpStep('app')":284,"helpStep('menu')":285,"helpSend()":287,"helpFixGo()":289,"helpJoinRetry()":290,"helpJoinLoc()":291,"helpJoinScan()":294,"helpJoinCode()":295,"helpSendCode()":298,"helpOpenRoom()":299,"helpMakeGroup()":300,"helpReinvite()":301,"closeDoc()":302,"shareAppLink()":305,"contactMail()":306,"if(distUnit()!=='yd')toggleUnits()":307,"if(distUnit()!=='m')toggleUnits()":308,"windSettingToggle()":309,"lastLinesToggle()":310,"wakeSettingToggle()":311,"amnesiaToggle()":312,"openDoc('privacy')":313,"openLicenses()":314,"envSettingToggle()":315,"soArm()":316,"soGo()":317,"soCancel()":318,"openDoc('terms')":319,"dismissMarkNotes()":320,"openBattlefield()":321,"bfCmReplyClear()":334,"bfCmRulesOk()":335,"bfCmRules(false)":336,"closeBfComments()":338,"bfCmSend()":339,"bfPhPick()":340,"bfPhClear()":341,"bfPhClose()":343,"bfCamPick()":347,"bfCamTo('round')":349,"bfCamClose()":350,"bfCamSend()":351,"pmReport('name')":363,"closePlayerMenu()":364,"pmReport('photo')":365,"pmUnblock()":366,"pmBlock()":367,"bfAck('*')":372,"bfChipTap()":373,"bfLens='gross';render()":376,"bfLens='net';render()":377,"closeShotView()":379,"pushToggle()":380,"pushTest()":381,"set(()=>{S.round=blankRound();});wiz={step:'join',n:4};S.screen='start';render()":382,"wizBack()":383,"setSpan(18,0);render()":386,"setSpan(9,0);render()":387,"setSpan(9,9);render()":388,"wizKind('solo')":390,"wizKind('multi')":391,"wizKind('join')":392,"wizToGame()":399,"setAddMode('lib')":400,"setAddMode('type')":401,"setAddMode('nearby')":402,"addTypedGolfer()":404,"wizOptsDone()":405,"openHelp('join','join')":406,"openGroupCreate()":410,"toggleGrpEdit()":411,"pairGroups()":415,"startGroupFromGate()":416,"go('pickgame')":417,"wizCourseNext()":421,"startRound()":422,"set(()=>S.screen='season')":423,"exportSave('xlsx')":428,"exportEmail('xlsx')":429,"exOpen('download',exScope,true)":430,"exOpen('email',exScope,true)":431,"exClose()":432,"exOpen('pick',exScope)":433,"exportSave('csv')":434,"exportEmail('csv')":435,"toggleAutoBackup()":436,"openVerify('backupRow')":437,"doBackup()":438,"closeBackup()":439,"requestRestoreCode()":440,"doRestore()":441,"openBackup()":442,"openRestore()":443,"addCourse()":446,"natBrowse()":447,"addBlankCourse()":448,"cancelFind()":450,"go('course')":453,"openGroupBuild()":455,"openMyBag()":456,"saveEditMe()":457,"cancelEditMe()":458,"openPhotoPick()":459,"removeMyPhoto()":461,"editMe()":462,"toggleScan()":463,"addManualPlayer()":465,"toggleAddPlayer()":466,"saveEditPlayer()":467,"cancelEditPlayer()":468,"delPlayerCancel()":473,"dismissRoundSplash()":476,"idleKeep()":477,"idleEnd()":478,"addTee()":488,"set(()=>{delete S.course._note;delete S.course._noteOk;})":489,"preloadCourseTiles(true);naipEnsure(S.course,true)":490,"set(()=>{delete S.course.geo;delete S.course.geoReal;})":491,"fetchMapNow()":492,"go(roundOptsBack)":493,"chAllow(-5)":494,"chAllow(5)":495,"setRecLens('net')":496,"setRecLens('gross')":497,"set(()=>S.config.carryTies=!S.config.carryTies)":498,"set(()=>S.config.last2LastPlace=!S.config.last2LastPlace)":499,"propDraft=null;go(roundOptsBack)":500,"chPt('partnerWin',-1)":501,"chPt('fieldBeatsPartners',-1)":502,"chPt('loneWin',-1)":503,"chPt('fieldBeatsLone',-1)":504,"chPt('blindWin',-1)":505,"chPt('fieldBeatsBlind',-1)":506,"chPt('ctp',-1)":507,"chPt('partnerWin',1)":508,"chPt('fieldBeatsPartners',1)":509,"chPt('loneWin',1)":510,"chPt('fieldBeatsLone',1)":511,"chPt('blindWin',1)":512,"chPt('fieldBeatsBlind',1)":513,"chPt('ctp',1)":514,"set(()=>S.config.scramble.teams='duo')":515,"set(()=>S.config.scramble.teams='2v2')":516,"set(()=>S.config.scramble.teams='solo')":517,"set(()=>S.config.hammer.on=true)":519,"set(()=>S.config.hammer.on=false)":520,"set(()=>S.config.skins.carry=S.config.skins.carry===false?true:false)":522,"set(()=>S.config.skins.per=S.config.skins.per?null:skinsHoleVals())":523,"set(()=>S.config.nassau.n=4)":526,"set(()=>S.config.nassau.n=2)":527,"toggleMystery('bestball')":533,"toggleMystery('umbrella')":534,"toggleMystery('nassau')":535,"set(()=>S.config.vegas.rotate=S.config.vegas.rotate==='six'?'none':'six')":536,"set(()=>S.config.vegas.flip=!S.config.vegas.flip)":537,"set(()=>S.config.vegas.ctp=!S.config.vegas.ctp)":538,"toggleMystery('vegas')":539,"set(()=>S.config.nines.blitz=!S.config.nines.blitz)":549,"set(()=>S.config.nines.ctp=!S.config.nines.ctp)":550,"setSpan(18,0)":551,"setSpan(9,0)":552,"setSpan(9,9)":553,"toggleCtpAll()":559,"startPick()":560,"altFirstDone()":562,"pairsAskDone()":564,"joinSpanDone()":567,"joinSpanPick(18,0)":569,"joinSpanPick(9,0)":570,"joinSpanPick(9,9)":571,"teeAskDone()":572,"cropUse()":578,"photoCrop=null;render()":579,"wolfOrderBack()":580,"wolfShuffle()":581,"wolfOrderDone()":582,"bankAskDone()":584,"bankAskToss()":586,"mapBetOpen()":587,"mapBetClose()":589,"fixTeeOrder()":590,"grpEdAddNew()":594,"saveGroupEdit()":595,"closeGroupEditor()":596,"fixTake(true)":599,"fixAsk=null;render()":600,"unconfirm(true)":606,"nextHole()":607,"redoPick()":608,"pickBlind()":611,"pickLone()":612,"wolfAskClose()":614,"setCtp(-1)":615,"toggleCtpCarry()":618,"set(()=>{S.config.snake.grow=!snakeGrow();})":621,"set(()=>{S.config.snake.tie='last';})":622,"set(()=>{S.config.snake.tie='short';})":623,"set(()=>{S.config.rabbit.steal=!rabbitCfg().steal;})":626,"set(()=>S.config.rabbit.split='nines')":627,"set(()=>S.config.rabbit.split='all')":628,"chBanker('min',-1)":629,"chBanker('min',1)":630,"chBanker('max',-1)":631,"chBanker('max',1)":632,"chBankerRotate(false)":633,"chBankerRotate(true)":634,"ctpAskPick(-1)":635,"ctpAskClose()":636,"bbbOpen(mapHole)":638,"bbbAskClose()":639,"nassauPress(-1)":644,"hamUnfold()":646,"hamAccept()":647,"hamFold()":648,"hamOops()":649,"endAskScore()":651,"endAskAnyway()":652,"endAskYes()":653,"endAskNo()":654,"catchSave()":655,"catchCancel()":656,"joinPlay('team')":662,"joinPlay('score')":663,"joinPlay('match')":664,"appUpdateNow()":665,"rulesLater()":666,"propVote('yes')":667,"propVote('no')":668,"propWithdraw()":669,"propSend()":670,"propUndo()":671,"propSetScope('next')":672,"propSetScope('all')":673,"roomFullWatch()":675,"roomFullLeave()":676,"confirmHole(true)":678,"confirmMine()":679,"altAsk=true;render()":682,"closeFullCard()":683,"openChal()":684,"chalDecline()":685,"cheerDismiss()":686,"chalSave()":690,"openFullCard()":697,"setPayLens('net')":698,"setPayLens('gross')":699},"error":{"this.style.display='none'":19,"this.outerHTML='<span class=\"stroke-ph\">⛳</span>'":226,"this.outerHTML='<span class=\"vegas-ph\">🎲</span>'":227,"this.outerHTML='<span class=\"skin-ph\">🪙</span>'":228,"this.outerHTML='<span class=\"mp-ph\">⚔️</span>'":229,"this.outerHTML='<span class=\"nine-ph\">9</span>'":230,"this.outerHTML='<span class=\"bb-ph\">🏆</span>'":231,"this.outerHTML='<span class=\"scr-ph\">🤝</span>'":232,"this.outerHTML='<span class=\"scr-ph\">🔁</span>'":233,"this.outerHTML='<span class=\"scr-ph\">🔀</span>'":234,"this.outerHTML='<span class=\"six-ph\">6</span>'":235,"this.outerHTML='<span class=\"umb-ph\">☂</span>'":236,"this.outerHTML='<span class=\"quota-ph\">36</span>'":237,"this.outerHTML='<span class=\"stbl-ph\">🎯</span>'":238,"this.outerHTML='<span class=\"bbb-ph\">🥁</span>'":239,"this.outerHTML='<span class=\"nas-ph\">🏅</span>'":240,"this.outerHTML='<span class=\"rabbit-ph\">🐇</span>'":241,"this.outerHTML='<span class=\"banker-ph\">🏦</span>'":242,"this.outerHTML='<span class=\"junk-ph\">🪙</span>'":243,"this.outerHTML='<span class=\"snake-ph\">🐍</span>'":244,"this.outerHTML='<h1 style=\"color:var(--green-ink);font-size:26px\">Battle Tees</h1>'":246,"this.outerHTML='<h1 style=\"color:var(--green-ink);font-size:20px\">Battle Tees</h1>'":251,"this.parentNode.style.display='none'":304,"this.outerHTML='<span style=\"font-size:34px\">🎲</span>'":681},"pointerdown":{"windRosePD(event)":59,"puttPD(event)":99,"cropPD(event)":574},"pointerup":{"windRosePU()":60,"puttPUskip(event)":119,"cropPU()":576},"pointercancel":{"windRosePU()":60,"cropPU()":576},"contextmenu":{"return false":61},"focus":{"tapClear(this)":247},"toggle":{"if(this.open)faqCatOpened(this)":278,"if(this.open)ruleOpened(this)":418},"input":{"helpWhoKeep()":286,"bfCmInput()":337,"typedSug(this.value)":403,"S.config.groupName=this.value;save()":407,"natFilter(this.value)":449,"S.course.name=this.value;S.course.nameEdit=true;save()":487,"cropSize(+this.value)":577},"change":{"bfPhPicked(this)":342,"bfCamPicked(this)":348,"groupNameCommit(this.value)":408,"photoFilePicked(this)":460,"set(()=>{S.course.name=this.value;S.course.nameEdit=true;libEdit(l=>{l.name=S.course.name;l.nameEdit=true;});})":486,"set(()=>{S.config.skins.amt=Math.max(0,+(+this.value||0).toFixed(2));if(S.config.skins.per)S.config.skins.per=null;})":521,"set(()=>S.config.span.start=+this.value)":554,"setSpan(18,+this.value)":591,"setSpan(9,+this.value)":592,"setCtpAmt(this.value)":617,"set(()=>S.round.dollarPerPt=+this.value||0)":700},"pointermove":{"cropPM(event)":575},"keydown":{"if(event.key==='Enter')grpEdAddNew()":593}};
-var __btPT={"click":[[0,["toggleMyTrack('","sq","')"]],[1,["chStat('","sq","',","lit",",-1)"]],[2,["chStat('","sq","',","lit",",1)"]],[11,["nearLet('","sq","',1)"]],[12,["nearLet('","sq","',0)"]],[13,["nearJoin('","sq","')"]],[25,["jumpHole(","lit",")"]],[26,["setSegPairing('sixes',","lit",",","lit",")"]],[27,["setSegPairing('vegas',","lit",",","lit",")"]],[28,["pinAnswer(","lit",")"]],[37,["bagRemove(","lit",")"]],[38,["bagAdd('","sq","');render()"]],[46,["saveShot('","sq","')"]],[47,["saveShot(decodeURIComponent('","sq","'))"]],[51,["typedStep(","lit",",-1)"]],[52,["typedStep(","lit",",1)"]],[53,["typedPutt(","lit",",","lit",")"]],[56,["mapStatToggle('","sq","')"]],[89,["windDialDir(","lit",")"]],[96,["setParPick(","lit",")"]],[101,["junkTap(","lit",",","lit",",'","sq","','click')"]],[102,["junkSet(","lit",",","lit",",'","sq","')"]],[103,["bkBet(","lit",",","lit",",-1)"]],[104,["bkBet(","lit",",","lit",",1)"]],[105,["bkDbl(","lit",",","lit",")"]],[106,["bkWho(","lit",",","lit",")"]],[108,["snakeAskPick(","lit",")"]],[109,["hamAccept(","lit",")"]],[110,["hamFold(","lit",")"]],[111,["hamThrow(","lit",",","lit",")"]],[112,["hamKeep(","lit",")"]],[113,["pressAnswer(","lit",",true)"]],[114,["pressAnswer(","lit",",false)"]],[115,["setSnakeLast(","lit",",","lit",")"]],[118,["setPutts(","lit",",","lit",",'click')"]],[250,["joinFromInvite('","sq","')"]],[283,["helpStep('","sq","')"]],[288,["helpPick(","lit",")"]],[292,["helpJoinGo('","sq","')"]],[293,["helpJoinAsk('","sq","')"]],[296,["helpLet('","sq","',1)"]],[297,["helpLet('","sq","',0)"]],[303,["bfToggle('","sq","')"]],[322,["event.stopPropagation();bfPillTap('","sq","','","sq","','","sq","')"]],[323,["event.stopPropagation();bfReact('","sq","','","sq","','","sq","')"]],[324,["event.stopPropagation();bfPickToggle('","sq","','","sq","')"]],[325,["event.stopPropagation();bfPhotoTo('","sq","','","sq","')"]],[326,["event.stopPropagation();openBfComments('","sq","','","sq","')"]],[327,["bfCmMenu(","lit",")"]],[328,["bfPhView(","lit",")"]],[329,["bfCmReplyTo('","sq","','","sq","')"]],[330,["bfCmDel(","lit",")"]],[331,["bfCmReport(","lit",")"]],[332,["bfCmBlock('","sq","')"]],[333,["bfCmUnblock('","sq","')"]],[344,["bfPhShare(","lit",")"]],[345,["bfPhDel(","lit",")"]],[346,["bfPhRep(","lit",")"]],[352,["bfCamTo('","sq","')"]],[353,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'nearby','","sq","',","lit",",'","sq","')"]],[354,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'nearby','","sq","',","lit",")"]],[355,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'battlefield','","sq","',","lit",",'","sq","')"]],[356,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'battlefield','","sq","',","lit",")"]],[357,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'round','","sq","',","lit",",'","sq","')"]],[358,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'round','","sq","',","lit",")"]],[359,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'online','","sq","',","lit",",'","sq","')"]],[360,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'online','","sq","',","lit",")"]],[361,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'saved','","sq","',","lit",",'","sq","')"]],[362,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'saved','","sq","',","lit",")"]],[368,["unblockFromSettings('","sq","')"]],[369,["bfReply('","sq","')"]],[370,["bfNoteOpen('","sq","')"]],[371,["bfAck('","sq","')"]],[374,["if(!bfPickClose())openBfWatch('","sq","')"]],[375,["event.stopPropagation();bfForget('","sq","')"]],[378,["bfHole=","lit",";render()"]],[384,["setSpan(9,","lit",");render()"]],[385,["setSpan(18,","lit",");render()"]],[393,["wizCount(","lit",")"]],[394,["removeGolfer(","lit",")"]],[395,["gateAddOne('","sq","')"]],[396,["addFromLib('","sq","')"]],[397,["wizPickGroup('","sq","')"]],[398,["wizEditGroup('","sq","')"]],[409,["dismissInvite('","sq","')"]],[412,["openGroupEditor('","sq","')"]],[413,["delGroup('","sq","')"]],[414,["loadGroup('","sq","')"]],[419,["openGameSettings('","sq","')"]],[420,["startWithGame('","sq","')"]],[424,["delHist('","sq","')"]],[425,["reopenRound('","sq","')"]],[426,["exOpen('pick','","sq","')"]],[427,["setSeason(","lit",")"]],[444,["useOwnNear('","sq","')"]],[445,["natUse('","sq","')"]],[451,["pickCourse(","lit",")"]],[452,["openCoursePreview(","lit",")"]],[454,["delCourse(","lit",")"]],[464,["savePresencePlayer(","lit",")"]],[469,["setFriend('","sq","',false)"]],[470,["setFriend('","sq","',true)"]],[471,["confirmFriend('","sq","','","sq","')"]],[472,["inviteToBattle(decodeURIComponent('","sq","'))"]],[474,["delPlayer('","sq","')"]],[475,["startEditPlayer('","sq","')"]],[479,["chPar(","lit",",-1)"]],[480,["chPar(","lit",",1)"]],[485,["delTee(","lit",")"]],[518,["setTeamPairing('sixes',","lit",")"]],[524,["set(()=>S.config.skins.n=","lit",")"]],[528,["set(()=>S.config.nassau.press='","sq","')"]],[529,["setTeamPairing('bestball',","lit",")"]],[530,["setTeamPairing('scramble',","lit",")"]],[531,["setTeamPairing('umbrella',","lit",")"]],[532,["setTeamPairing('nassau',","lit",")"]],[540,["setTeamPairing('vegas',","lit",")"]],[541,["set(()=>S.config.quota.n=","lit",")"]],[542,["chQuotaPt('","sq","',-1)"]],[543,["chQuotaPt('","sq","',1)"]],[544,["set(()=>S.config.bbb.n=","lit",")"]],[545,["set(()=>S.config.stbl.n=","lit",")"]],[546,["chStblPt('","sq","',-1)"]],[547,["chStblPt('","sq","',1)"]],[548,["set(()=>S.config.stroke.n=","lit",")"]],[557,["movePl(","lit",")"]],[561,["setStdTee('","sq","','","sq","')"]],[563,["setAltFirst(","lit",")"]],[565,["joinSpanPick(","lit",",","lit",")"]],[568,["joinSpanPick(9,","lit",")"]],[573,["teeAskPick('","sq","')"]],[585,["bankAskPick(","lit",")"]],[588,["mapBetPick(","lit",")"]],[597,["grpEdToggle('","sq","')"]],[598,["grpEdToggle(decodeURIComponent('","sq","'))"]],[601,["addFromLib('","sq","');addMode=null;render()"]],[602,["wolfTakeOver(","lit",")"]],[603,["unlockRow(","lit",",","lit",")"]],[604,["chScore(","lit",",-1)"]],[605,["chScore(","lit",",1)"]],[609,["redoPickArm(","lit",")"]],[610,["wolfPickAnswer('","sq","',","lit",")"]],[613,["pickTake(","lit",")"]],[616,["setCtp(","lit",")"]],[619,["chJunkPt('","sq","',-1)"]],[620,["chJunkPt('","sq","',1)"]],[624,["set(()=>S.config.rabbit.n=","lit",")"]],[625,["set(()=>S.config.banker.n=","lit",")"]],[637,["ctpAskPick(","lit",")"]],[640,["bbbAskPick('","sq","',-1)"]],[641,["setBBB('","sq","',-1)"]],[642,["bbbAskPick('","sq","',","lit",")"]],[643,["setBBB('","sq","',","lit",")"]],[645,["nassauPress(","lit",")"]],[650,["hamThrow(","lit",")"]],[657,["catchStep(","lit",",-1)"]],[658,["catchStep(","lit",",1)"]],[659,["catchOpen(","lit",")"]],[660,["catchLater[","lit","]=true;render()"]],[661,["catchSkip(","lit",")"]],[674,["roomFullClaim(","lit",")"]],[677,["holeStatToggle('","sq","')"]],[680,["set(()=>prefillNines(","lit","))"]],[687,["chalToggle('","sq","')"]],[688,["chalBump('","sq","',-1)"]],[689,["chalBump('","sq","',1)"]],[691,["toggleMystery('","sq","')"]],[692,["revealPartners('","sq","')"]],[694,["setTeamPairing('","sq","',","lit",")"]],[695,["jumpAndGo(","lit",")"]],[696,["makeMainGame('","sq","')"]],[702,["gsRun(()=>{","code","})"]],[703,["propRun(()=>{","code","})"]]],"pointerdown":[[36,["bagPD(event,","lit",")"]],[583,["listPD(event,","lit",",'orderList',wolfDraftMove)"]]],"pointerup":[[100,["junkPU(event,","lit",",","lit",",'","sq","')"]],[117,["puttPU(event,","lit",",","lit",")"]]],"change":[[389,["setSpan(","lit",",+this.value)"]],[481,["chSI(","lit",",this.value)"]],[482,["chTee(","lit",",'name',this.value)"]],[483,["chTee(","lit",",'rating',this.value)"]],[484,["chTee(","lit",",'slope',this.value)"]],[525,["set(()=>{S.config.skins.per[","lit","]=Math.max(0,+this.value||0);})"]],[555,["pickPlayerOpt(","lit",",this.value)"]],[556,["setPl(","lit",",'tee',this.value)"]],[566,["joinSpanPick(","lit",",+this.value)"]],[693,["saveTeamNameUI('","sq","',","lit",",this.value)"]],[701,["setRate('","sq","',this.value)"]],[702,["gsRun(()=>{","code","})"]],[703,["propRun(()=>{","code","})"]]],"blur":[[558,["commitPl(this,","lit",",'index')"]]],"input":[[702,["gsRun(()=>{","code","})"]],[703,["propRun(()=>{","code","})"]]]};
+var __btST={"click":{"openVerify('nagCard')":3,"vfNagLater()":4,"unlockAnswer(true)":5,"unlockAnswer(false)":6,"joinRound()":7,"joinCancelWait()":8,"lobbyRetry()":9,"askInStop()":10,"nearKeep()":14,"garminPick()":15,"btDoInstall()":16,"magRequestNew()":17,"magUI=null;render()":18,"goBackClose()":20,"setTopLens('gross')":21,"setTopLens('net')":22,"unconfirm(true)":23,"closeReview()":24,"reviewCommit()":25,"closePinAsk()":29,"event.stopPropagation()":30,"pinAnswer('c')":31,"geoRetry()":32,"openHelp('map')":33,"toggleMapCredits()":34,"clearScoreNag(true)":35,"bagAddCustom()":39,"bagToggleCustom()":40,"bagTogglePick()":41,"bagReset()":42,"clearTrackStart()":43,"cancelMark()":44,"saveShot(null)":45,"undoTrackShot()":48,"typedDone()":49,"typedLater()":50,"twinAnswer(false)":54,"twinAnswer(true)":55,"inviteFromMap()":57,"toggleWindMode()":58,"mapPrev()":62,"mapNext()":63,"trackShotTap()":64,"manualModeTap()":65,"mapConfirm()":66,"mapChScore(-1)":67,"showMapConfirm()":68,"mapChScore(1)":69,"toggleElevMode()":70,"closeCoursePreview()":71,"teeBtnTap()":72,"greenBtnTap()":73,"greenClashClear()":74,"greenClashKeep()":75,"declineMapInvite()":76,"acceptMapInvite()":77,"meRecenter()":78,"openGreenRead()":79,"closeGreenRead()":80,"greadSetView('2d')":81,"greadSetView('3d')":82,"greadExagNext()":83,"if(event.target===this)premiumClose()":84,"premiumSignup('elev')":85,"premiumSignup('wind')":86,"premiumClose()":87,"if(event.target===this)windDialClose()":89,"windDialMph(-1)":90,"windDialMph(1)":91,"windDialForecast()":92,"windDialDone()":93,"skipParAsk()":94,"byAnswer(true)":96,"byAnswer(false)":97,"snakeAskLater()":106,"puttBack()":115,"skipPutts('click')":119,"dismissSplash()":120,"profAskUse()":121,"profAskKeep()":122,"closeVerify()":123,"confirmVerifyCode()":124,"sendVerifyCode()":125,"sendVerifyLink()":126,"verifyUI.stage=0,render()":127,"go('')":128,"go('gate')":129,"go('home')":130,"go('bfield')":131,"go('setup')":132,"go('courses')":133,"go('players')":134,"newGamesDone()":135,"confirmGamePick()":136,"closeGamePick()":137,"openGamePick()":138,"installGateSkip()":139,"navGo('map')":140,"navGo('setup')":141,"navGo('hole')":142,"navGo('standings')":143,"navGo('home')":144,"navGo('net')":145,"navGo('gross')":146,"navClose()":147,"navToggle()":148,"backToGamePick()":149,"":150,"pickToggleGame('stroke')":151,"pickToggleGame('wolf')":152,"pickToggleGame('vegas')":153,"pickToggleGame('skins')":154,"pickToggleGame('matchplay')":155,"pickToggleGame('nines')":156,"pickToggleGame('bestball')":157,"pickToggleGame('scramble')":158,"pickToggleGame('altshot')":159,"pickToggleGame('chapman')":160,"pickToggleGame('sixes')":161,"pickToggleGame('umbrella')":162,"pickToggleGame('quota')":163,"pickToggleGame('stableford')":164,"pickToggleGame('bbb')":165,"pickToggleGame('nassau')":166,"pickToggleGame('rabbit')":167,"pickToggleGame('banker')":168,"pickToggleGame('junk')":169,"pickToggleGame('snake')":170,"chooseGame('stroke')":171,"chooseGame('wolf')":172,"chooseGame('vegas')":173,"chooseGame('skins')":174,"chooseGame('matchplay')":175,"chooseGame('nines')":176,"chooseGame('bestball')":177,"chooseGame('scramble')":178,"chooseGame('altshot')":179,"chooseGame('chapman')":180,"chooseGame('sixes')":181,"chooseGame('umbrella')":182,"chooseGame('quota')":183,"chooseGame('stableford')":184,"chooseGame('bbb')":185,"chooseGame('nassau')":186,"chooseGame('rabbit')":187,"chooseGame('banker')":188,"chooseGame('junk')":189,"chooseGame('snake')":190,"showRules('stroke')":191,"showRules('wolf')":192,"showRules('vegas')":193,"showRules('skins')":194,"showRules('matchplay')":195,"showRules('nines')":196,"showRules('bestball')":197,"showRules('scramble')":198,"showRules('altshot')":199,"showRules('chapman')":200,"showRules('sixes')":201,"showRules('umbrella')":202,"showRules('quota')":203,"showRules('stableford')":204,"showRules('bbb')":205,"showRules('nassau')":206,"showRules('rabbit')":207,"showRules('banker')":208,"showRules('junk')":209,"showRules('snake')":210,"wizChooseGame('stroke')":211,"wizChooseGame('wolf')":212,"wizChooseGame('vegas')":213,"wizChooseGame('skins')":214,"wizChooseGame('matchplay')":215,"wizChooseGame('nines')":216,"wizChooseGame('bestball')":217,"wizChooseGame('scramble')":218,"wizChooseGame('altshot')":219,"wizChooseGame('chapman')":220,"wizChooseGame('sixes')":221,"wizChooseGame('umbrella')":222,"wizChooseGame('quota')":223,"wizChooseGame('stableford')":224,"wizChooseGame('bbb')":225,"wizChooseGame('nassau')":226,"wizChooseGame('rabbit')":227,"wizChooseGame('banker')":228,"wizChooseGame('junk')":229,"wizChooseGame('snake')":230,"gsDone()":250,"saveMe()":253,"welcomeRestore();return false":254,"setTheme('light')":257,"setTheme('dark')":258,"go('settings')":259,"resumeOpenRoom()":260,"leaveShare();render()":261,"startWizard()":262,"go('stats')":263,"go('history')":264,"startRangefinder()":265,"go('map')":266,"endRangefinder()":267,"go('hole')":268,"openRoundOpts()":269,"askEndRound()":270,"mergeIntoRound()":271,"cancelRound()":272,"leaveRoom()":273,"inviteFromMap();render()":274,"goGroup()":275,"daArm()":276,"daStart()":277,"daCancel()":278,"daCode()":279,"emLockConfirm()":280,"emLockSend()":281,"pkConfirm()":282,"pkSendCode()":283,"openHelp('score')":285,"closeHelp()":286,"helpStep('faq')":287,"helpStep('join')":288,"helpStep('app')":290,"helpStep('menu')":291,"helpSend()":293,"helpFixGo()":295,"helpJoinRetry()":296,"helpJoinLoc()":297,"helpJoinScan()":300,"helpJoinCode()":301,"helpSendCode()":304,"helpOpenRoom()":305,"helpMakeGroup()":306,"helpReinvite()":307,"closeDoc()":308,"shareAppLink()":311,"contactMail()":312,"if(distUnit()!=='yd')toggleUnits()":313,"if(distUnit()!=='m')toggleUnits()":314,"windSettingToggle()":315,"lastLinesToggle()":316,"wakeSettingToggle()":317,"amnesiaToggle()":318,"openDoc('privacy')":319,"openLicenses()":320,"envSettingToggle()":321,"soArm()":322,"soGo()":323,"soCancel()":324,"openDoc('terms')":325,"dismissMarkNotes()":326,"openBattlefield()":327,"bfCmReplyClear()":340,"bfCmRulesOk()":341,"bfCmRules(false)":342,"closeBfComments()":344,"bfCmSend()":345,"bfPhPick()":346,"bfPhClear()":347,"bfPhClose()":349,"bfCamPick()":353,"bfCamTo('round')":355,"bfCamClose()":356,"bfCamSend()":357,"pmReport('name')":369,"closePlayerMenu()":370,"pmReport('photo')":371,"pmUnblock()":372,"pmBlock()":373,"bfAck('*')":378,"bfChipTap()":379,"bfLens='gross';render()":382,"bfLens='net';render()":383,"closeShotView()":385,"pushToggle()":386,"pushTest()":387,"set(()=>{S.round=blankRound();});wiz={step:'join',n:4};S.screen='start';render()":388,"wizBack()":389,"setSpan(18,0);render()":392,"setSpan(9,0);render()":393,"setSpan(9,9);render()":394,"wizKind('solo')":396,"wizKind('multi')":397,"wizKind('join')":398,"wizToGame()":405,"setAddMode('lib')":406,"setAddMode('type')":407,"setAddMode('nearby')":408,"addTypedGolfer()":410,"wizOptsDone()":411,"openHelp('join','join')":412,"openGroupCreate()":416,"toggleGrpEdit()":417,"pairGroups()":421,"startGroupFromGate()":422,"go('pickgame')":423,"wizCourseNext()":427,"startRound()":428,"set(()=>S.screen='season')":429,"exportSave('xlsx')":434,"exportEmail('xlsx')":435,"exOpen('download',exScope,true)":436,"exOpen('email',exScope,true)":437,"exClose()":438,"exOpen('pick',exScope)":439,"exportSave('csv')":440,"exportEmail('csv')":441,"toggleAutoBackup()":442,"openVerify('backupRow')":443,"doBackup()":444,"closeBackup()":445,"requestRestoreCode()":446,"doRestore()":447,"openBackup()":448,"openRestore()":449,"addCourse()":452,"natBrowse()":453,"addBlankCourse()":454,"cancelFind()":456,"go('course')":459,"openGroupBuild()":461,"openMyBag()":462,"saveEditMe()":463,"cancelEditMe()":464,"openPhotoPick()":465,"removeMyPhoto()":467,"editMe()":468,"toggleScan()":469,"addManualPlayer()":471,"toggleAddPlayer()":472,"saveEditPlayer()":473,"cancelEditPlayer()":474,"delPlayerCancel()":479,"dismissRoundSplash()":482,"idleKeep()":483,"idleEnd()":484,"addTee()":494,"set(()=>{delete S.course._note;delete S.course._noteOk;})":495,"preloadCourseTiles(true);naipEnsure(S.course,true)":496,"set(()=>{delete S.course.geo;delete S.course.geoReal;})":497,"fetchMapNow()":498,"go(roundOptsBack)":499,"chAllow(-5)":500,"chAllow(5)":501,"setRecLens('net')":502,"setRecLens('gross')":503,"set(()=>S.config.carryTies=!S.config.carryTies)":504,"set(()=>S.config.last2LastPlace=!S.config.last2LastPlace)":505,"propDraft=null;go(roundOptsBack)":506,"chPt('partnerWin',-1)":507,"chPt('fieldBeatsPartners',-1)":508,"chPt('loneWin',-1)":509,"chPt('fieldBeatsLone',-1)":510,"chPt('blindWin',-1)":511,"chPt('fieldBeatsBlind',-1)":512,"chPt('ctp',-1)":513,"chPt('partnerWin',1)":514,"chPt('fieldBeatsPartners',1)":515,"chPt('loneWin',1)":516,"chPt('fieldBeatsLone',1)":517,"chPt('blindWin',1)":518,"chPt('fieldBeatsBlind',1)":519,"chPt('ctp',1)":520,"set(()=>S.config.scramble.teams='duo')":521,"set(()=>S.config.scramble.teams='2v2')":522,"set(()=>S.config.scramble.teams='solo')":523,"set(()=>S.config.hammer.on=true)":525,"set(()=>S.config.hammer.on=false)":526,"set(()=>S.config.skins.carry=S.config.skins.carry===false?true:false)":528,"set(()=>S.config.skins.per=S.config.skins.per?null:skinsHoleVals())":529,"set(()=>S.config.nassau.n=4)":532,"set(()=>S.config.nassau.n=2)":533,"toggleMystery('bestball')":539,"toggleMystery('umbrella')":540,"toggleMystery('nassau')":541,"set(()=>S.config.vegas.rotate=S.config.vegas.rotate==='six'?'none':'six')":542,"set(()=>S.config.vegas.flip=!S.config.vegas.flip)":543,"set(()=>S.config.vegas.ctp=!S.config.vegas.ctp)":544,"toggleMystery('vegas')":545,"set(()=>S.config.nines.blitz=!S.config.nines.blitz)":555,"set(()=>S.config.nines.ctp=!S.config.nines.ctp)":556,"setSpan(18,0)":557,"setSpan(9,0)":558,"setSpan(9,9)":559,"toggleCtpAll()":565,"startPick()":566,"altFirstDone()":568,"pairsAskDone()":570,"joinSpanDone()":573,"joinSpanPick(18,0)":575,"joinSpanPick(9,0)":576,"joinSpanPick(9,9)":577,"teeAskDone()":578,"cropUse()":584,"photoCrop=null;render()":585,"wolfOrderBack()":586,"wolfShuffle()":587,"wolfOrderDone()":588,"bankAskDone()":590,"bankAskToss()":592,"mapBetOpen()":593,"mapBetClose()":595,"fixTeeOrder()":596,"grpEdAddNew()":600,"saveGroupEdit()":601,"closeGroupEditor()":602,"fixTake(true)":605,"fixAsk=null;render()":606,"nextHole()":612,"redoPick()":613,"pickBlind()":616,"pickLone()":617,"wolfAskClose()":619,"setCtp(-1)":620,"toggleCtpCarry()":623,"set(()=>{S.config.snake.grow=!snakeGrow();})":626,"set(()=>{S.config.snake.tie='last';})":627,"set(()=>{S.config.snake.tie='short';})":628,"set(()=>{S.config.rabbit.steal=!rabbitCfg().steal;})":631,"set(()=>S.config.rabbit.split='nines')":632,"set(()=>S.config.rabbit.split='all')":633,"chBanker('min',-1)":634,"chBanker('min',1)":635,"chBanker('max',-1)":636,"chBanker('max',1)":637,"chBankerRotate(false)":638,"chBankerRotate(true)":639,"ctpAskPick(-1)":640,"ctpAskClose()":641,"bbbOpen(mapHole)":643,"bbbAskClose()":644,"nassauPress(-1)":649,"hamUnfold()":651,"hamAccept()":652,"hamFold()":653,"hamOops()":654,"endAskScore()":656,"endAskAnyway()":657,"endAskYes()":658,"endAskNo()":659,"catchSave()":660,"catchCancel()":661,"joinPlay('team')":667,"joinPlay('score')":668,"joinPlay('match')":669,"appUpdateNow()":670,"rulesLater()":671,"propVote('yes')":672,"propVote('no')":673,"propWithdraw()":674,"propSend()":675,"propUndo()":676,"propSetScope('next')":677,"propSetScope('all')":678,"roomFullWatch()":680,"roomFullLeave()":681,"confirmHole(true)":684,"confirmMine()":685,"altAsk=true;render()":688,"roundCardTap(event)":690,"closeFullCard()":691,"openChal()":692,"chalDecline()":693,"cheerDismiss()":694,"chalSave()":698,"openFullCard()":705,"setPayLens('map')":706,"setPayLens('setup')":707,"setPayLens('hole')":708,"setPayLens('standings')":709,"setPayLens('home')":710,"setPayLens('net')":711,"setPayLens('gross')":712},"error":{"this.style.display='none'":19,"this.outerHTML='<span class=\"stroke-ph\">⛳</span>'":231,"this.outerHTML='<span class=\"vegas-ph\">🎲</span>'":232,"this.outerHTML='<span class=\"skin-ph\">🪙</span>'":233,"this.outerHTML='<span class=\"mp-ph\">⚔️</span>'":234,"this.outerHTML='<span class=\"nine-ph\">9</span>'":235,"this.outerHTML='<span class=\"bb-ph\">🏆</span>'":236,"this.outerHTML='<span class=\"scr-ph\">🤝</span>'":237,"this.outerHTML='<span class=\"scr-ph\">🔁</span>'":238,"this.outerHTML='<span class=\"scr-ph\">🔀</span>'":239,"this.outerHTML='<span class=\"six-ph\">6</span>'":240,"this.outerHTML='<span class=\"umb-ph\">☂</span>'":241,"this.outerHTML='<span class=\"quota-ph\">36</span>'":242,"this.outerHTML='<span class=\"stbl-ph\">🎯</span>'":243,"this.outerHTML='<span class=\"bbb-ph\">🥁</span>'":244,"this.outerHTML='<span class=\"nas-ph\">🏅</span>'":245,"this.outerHTML='<span class=\"rabbit-ph\">🐇</span>'":246,"this.outerHTML='<span class=\"banker-ph\">🏦</span>'":247,"this.outerHTML='<span class=\"junk-ph\">🪙</span>'":248,"this.outerHTML='<span class=\"snake-ph\">🐍</span>'":249,"this.outerHTML='<h1 style=\"color:var(--green-ink);font-size:26px\">Battle Tees</h1>'":251,"this.outerHTML='<h1 style=\"color:var(--green-ink);font-size:20px\">Battle Tees</h1>'":256,"this.parentNode.style.display='none'":310,"this.outerHTML='<span style=\"font-size:34px\">🎲</span>'":687},"pointerdown":{"windRosePD(event)":59,"puttPD(event)":98,"cropPD(event)":580},"pointerup":{"windRosePU()":60,"puttPUskip(event)":118,"cropPU()":582},"pointercancel":{"windRosePU()":60,"cropPU()":582},"contextmenu":{"return false":61},"focus":{"tapClear(this)":252},"toggle":{"if(this.open)faqCatOpened(this)":284,"if(this.open)ruleOpened(this)":424},"input":{"helpWhoKeep()":292,"bfCmInput()":343,"typedSug(this.value)":409,"S.config.groupName=this.value;save()":413,"natFilter(this.value)":455,"S.course.name=this.value;S.course.nameEdit=true;save()":493,"cropSize(+this.value)":583},"change":{"bfPhPicked(this)":348,"bfCamPicked(this)":354,"groupNameCommit(this.value)":414,"photoFilePicked(this)":466,"set(()=>{S.course.name=this.value;S.course.nameEdit=true;libEdit(l=>{l.name=S.course.name;l.nameEdit=true;});})":492,"set(()=>{S.config.skins.amt=Math.max(0,+(+this.value||0).toFixed(2));if(S.config.skins.per)S.config.skins.per=null;})":527,"set(()=>S.config.span.start=+this.value)":560,"setSpan(18,+this.value)":597,"setSpan(9,+this.value)":598,"setCtpAmt(this.value)":622,"set(()=>S.round.dollarPerPt=+this.value||0)":713},"pointermove":{"cropPM(event)":581},"keydown":{"if(event.key==='Enter')grpEdAddNew()":599}};
+var __btPT={"click":[[0,["toggleMyTrack('","sq","')"]],[1,["chStat('","sq","',","lit",",-1)"]],[2,["chStat('","sq","',","lit",",1)"]],[11,["nearLet('","sq","',1)"]],[12,["nearLet('","sq","',0)"]],[13,["nearJoin('","sq","')"]],[26,["setSegPairing('sixes',","lit",",","lit",")"]],[27,["setSegPairing('vegas',","lit",",","lit",")"]],[28,["pinAnswer(","lit",")"]],[37,["bagRemove(","lit",")"]],[38,["bagAdd('","sq","');render()"]],[46,["saveShot('","sq","')"]],[47,["saveShot(decodeURIComponent('","sq","'))"]],[51,["typedStep(","lit",",-1)"]],[52,["typedStep(","lit",",1)"]],[53,["typedPutt(","lit",",","lit",")"]],[56,["mapStatToggle('","sq","')"]],[88,["windDialDir(","lit",")"]],[95,["setParPick(","lit",")"]],[100,["junkTap(","lit",",","lit",",'","sq","','click')"]],[101,["junkSet(","lit",",","lit",",'","sq","')"]],[102,["bkBet(","lit",",","lit",",-1)"]],[103,["bkBet(","lit",",","lit",",1)"]],[104,["bkDbl(","lit",",","lit",")"]],[105,["bkWho(","lit",",","lit",")"]],[107,["snakeAskPick(","lit",")"]],[108,["hamAccept(","lit",")"]],[109,["hamFold(","lit",")"]],[110,["hamThrow(","lit",",","lit",")"]],[111,["hamKeep(","lit",")"]],[112,["pressAnswer(","lit",",true)"]],[113,["pressAnswer(","lit",",false)"]],[114,["setSnakeLast(","lit",",","lit",")"]],[117,["setPutts(","lit",",","lit",",'click')"]],[255,["joinFromInvite('","sq","')"]],[289,["helpStep('","sq","')"]],[294,["helpPick(","lit",")"]],[298,["helpJoinGo('","sq","')"]],[299,["helpJoinAsk('","sq","')"]],[302,["helpLet('","sq","',1)"]],[303,["helpLet('","sq","',0)"]],[309,["bfToggle('","sq","')"]],[328,["event.stopPropagation();bfPillTap('","sq","','","sq","','","sq","')"]],[329,["event.stopPropagation();bfReact('","sq","','","sq","','","sq","')"]],[330,["event.stopPropagation();bfPickToggle('","sq","','","sq","')"]],[331,["event.stopPropagation();bfPhotoTo('","sq","','","sq","')"]],[332,["event.stopPropagation();openBfComments('","sq","','","sq","')"]],[333,["bfCmMenu(","lit",")"]],[334,["bfPhView(","lit",")"]],[335,["bfCmReplyTo('","sq","','","sq","')"]],[336,["bfCmDel(","lit",")"]],[337,["bfCmReport(","lit",")"]],[338,["bfCmBlock('","sq","')"]],[339,["bfCmUnblock('","sq","')"]],[350,["bfPhShare(","lit",")"]],[351,["bfPhDel(","lit",")"]],[352,["bfPhRep(","lit",")"]],[358,["bfCamTo('","sq","')"]],[359,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'nearby','","sq","',","lit",",'","sq","')"]],[360,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'nearby','","sq","',","lit",")"]],[361,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'battlefield','","sq","',","lit",",'","sq","')"]],[362,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'battlefield','","sq","',","lit",")"]],[363,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'round','","sq","',","lit",",'","sq","')"]],[364,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'round','","sq","',","lit",")"]],[365,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'online','","sq","',","lit",",'","sq","')"]],[366,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'online','","sq","',","lit",")"]],[367,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'saved','","sq","',","lit",",'","sq","')"]],[368,["if(window.event)window.event.stopPropagation();openPlayerMenu('","sq","','","sq","',","lit",",'saved','","sq","',","lit",")"]],[374,["unblockFromSettings('","sq","')"]],[375,["bfReply('","sq","')"]],[376,["bfNoteOpen('","sq","')"]],[377,["bfAck('","sq","')"]],[380,["if(!bfPickClose())openBfWatch('","sq","')"]],[381,["event.stopPropagation();bfForget('","sq","')"]],[384,["bfHole=","lit",";render()"]],[390,["setSpan(9,","lit",");render()"]],[391,["setSpan(18,","lit",");render()"]],[399,["wizCount(","lit",")"]],[400,["removeGolfer(","lit",")"]],[401,["gateAddOne('","sq","')"]],[402,["addFromLib('","sq","')"]],[403,["wizPickGroup('","sq","')"]],[404,["wizEditGroup('","sq","')"]],[415,["dismissInvite('","sq","')"]],[418,["openGroupEditor('","sq","')"]],[419,["delGroup('","sq","')"]],[420,["loadGroup('","sq","')"]],[425,["openGameSettings('","sq","')"]],[426,["startWithGame('","sq","')"]],[430,["delHist('","sq","')"]],[431,["reopenRound('","sq","')"]],[432,["exOpen('pick','","sq","')"]],[433,["setSeason(","lit",")"]],[450,["useOwnNear('","sq","')"]],[451,["natUse('","sq","')"]],[457,["pickCourse(","lit",")"]],[458,["openCoursePreview(","lit",")"]],[460,["delCourse(","lit",")"]],[470,["savePresencePlayer(","lit",")"]],[475,["setFriend('","sq","',false)"]],[476,["setFriend('","sq","',true)"]],[477,["confirmFriend('","sq","','","sq","')"]],[478,["inviteToBattle(decodeURIComponent('","sq","'))"]],[480,["delPlayer('","sq","')"]],[481,["startEditPlayer('","sq","')"]],[485,["chPar(","lit",",-1)"]],[486,["chPar(","lit",",1)"]],[491,["delTee(","lit",")"]],[524,["setTeamPairing('sixes',","lit",")"]],[530,["set(()=>S.config.skins.n=","lit",")"]],[534,["set(()=>S.config.nassau.press='","sq","')"]],[535,["setTeamPairing('bestball',","lit",")"]],[536,["setTeamPairing('scramble',","lit",")"]],[537,["setTeamPairing('umbrella',","lit",")"]],[538,["setTeamPairing('nassau',","lit",")"]],[546,["setTeamPairing('vegas',","lit",")"]],[547,["set(()=>S.config.quota.n=","lit",")"]],[548,["chQuotaPt('","sq","',-1)"]],[549,["chQuotaPt('","sq","',1)"]],[550,["set(()=>S.config.bbb.n=","lit",")"]],[551,["set(()=>S.config.stbl.n=","lit",")"]],[552,["chStblPt('","sq","',-1)"]],[553,["chStblPt('","sq","',1)"]],[554,["set(()=>S.config.stroke.n=","lit",")"]],[563,["movePl(","lit",")"]],[567,["setStdTee('","sq","','","sq","')"]],[569,["setAltFirst(","lit",")"]],[571,["joinSpanPick(","lit",",","lit",")"]],[574,["joinSpanPick(9,","lit",")"]],[579,["teeAskPick('","sq","')"]],[591,["bankAskPick(","lit",")"]],[594,["mapBetPick(","lit",")"]],[603,["grpEdToggle('","sq","')"]],[604,["grpEdToggle(decodeURIComponent('","sq","'))"]],[607,["addFromLib('","sq","');addMode=null;render()"]],[608,["wolfTakeOver(","lit",")"]],[609,["unlockRow(","lit",",","lit",")"]],[610,["chScore(","lit",",-1)"]],[611,["chScore(","lit",",1)"]],[614,["redoPickArm(","lit",")"]],[615,["wolfPickAnswer('","sq","',","lit",")"]],[618,["pickTake(","lit",")"]],[621,["setCtp(","lit",")"]],[624,["chJunkPt('","sq","',-1)"]],[625,["chJunkPt('","sq","',1)"]],[629,["set(()=>S.config.rabbit.n=","lit",")"]],[630,["set(()=>S.config.banker.n=","lit",")"]],[642,["ctpAskPick(","lit",")"]],[645,["bbbAskPick('","sq","',-1)"]],[646,["setBBB('","sq","',-1)"]],[647,["bbbAskPick('","sq","',","lit",")"]],[648,["setBBB('","sq","',","lit",")"]],[650,["nassauPress(","lit",")"]],[655,["hamThrow(","lit",")"]],[662,["catchStep(","lit",",-1)"]],[663,["catchStep(","lit",",1)"]],[664,["catchOpen(","lit",")"]],[665,["catchLater[","lit","]=true;render()"]],[666,["catchSkip(","lit",")"]],[679,["roomFullClaim(","lit",")"]],[682,["jumpHole(","lit",")"]],[683,["holeStatToggle('","sq","')"]],[686,["set(()=>prefillNines(","lit","))"]],[689,["roundCardNine(","lit",")"]],[695,["chalToggle('","sq","')"]],[696,["chalBump('","sq","',-1)"]],[697,["chalBump('","sq","',1)"]],[699,["toggleMystery('","sq","')"]],[700,["revealPartners('","sq","')"]],[702,["setTeamPairing('","sq","',","lit",")"]],[703,["jumpAndGo(","lit",")"]],[704,["makeMainGame('","sq","')"]],[715,["gsRun(()=>{","code","})"]],[716,["propRun(()=>{","code","})"]]],"pointerdown":[[36,["bagPD(event,","lit",")"]],[589,["listPD(event,","lit",",'orderList',wolfDraftMove)"]]],"pointerup":[[99,["junkPU(event,","lit",",","lit",",'","sq","')"]],[116,["puttPU(event,","lit",",","lit",")"]]],"change":[[395,["setSpan(","lit",",+this.value)"]],[487,["chSI(","lit",",this.value)"]],[488,["chTee(","lit",",'name',this.value)"]],[489,["chTee(","lit",",'rating',this.value)"]],[490,["chTee(","lit",",'slope',this.value)"]],[531,["set(()=>{S.config.skins.per[","lit","]=Math.max(0,+this.value||0);})"]],[561,["pickPlayerOpt(","lit",",this.value)"]],[562,["setPl(","lit",",'tee',this.value)"]],[572,["joinSpanPick(","lit",",+this.value)"]],[701,["saveTeamNameUI('","sq","',","lit",",this.value)"]],[714,["setRate('","sq","',this.value)"]],[715,["gsRun(()=>{","code","})"]],[716,["propRun(()=>{","code","})"]]],"blur":[[564,["commitPl(this,","lit",",'index')"]]],"input":[[715,["gsRun(()=>{","code","})"]],[716,["propRun(()=>{","code","})"]]]};
 var __btTYPES=["blur","change","click","contextmenu","error","focus","input","keydown","pointercancel","pointerdown","pointermove","pointerup","toggle"];
 if (typeof Element === 'undefined' || !Element.prototype || typeof document === 'undefined') return;
 var __btMissList = window.__btCspMiss = [];
@@ -2242,7 +2334,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1798525521';
+const BUILD='1798532030';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -3831,7 +3923,7 @@ function inviteFromMap(){
   if(S.share.bf){
     openRoomToFriends();
     try{stat('round_share',{side:'host',via:'mapchip',game:S.round.game,thru:S.round.holes.filter(r=>r.confirmed).length,players:NP()});}catch(e){}
-    shotToast('Room open — players near you can pick it from Join a round, or anyone can enter '+S.share.code);
+    shotToast('Round open — players near you can pick it from Join a round, or anyone can enter '+S.share.code);
     render();
   }else shotToast('Anyone joins with '+S.share.code+' — players near you can pick it from Join a round');
 }
@@ -6127,6 +6219,18 @@ function paceLine(){
   return `<div class="tiny mt" data-pace="1" style="text-align:center">⏱ ${el} on the course${thru?` · ${(mins/thru).toFixed(1)} min/hole`:''}</div>`;
 }
 let topLens=(()=>{try{return localStorage.getItem('btTopLens')||'gross';}catch(e){return 'gross';}})();
+function lensBtnsHTML(L){return `<button class="ghost ${L==='gross'?'sel':''}" style="min-height:36px;padding:6px 16px;font-size:14px${L==='gross'?'':';color:var(--ink3);border-color:var(--line);box-shadow:2px 2px 0 rgba(0,0,0,.2)'}" onclick="setTopLens('gross')">Gross</button>
+      <button class="ghost ${L==='net'?'sel':''}" style="min-height:36px;padding:6px 16px;font-size:14px${L==='net'?'':';color:var(--ink3);border-color:var(--line);box-shadow:2px 2px 0 rgba(0,0,0,.2)'}" onclick="setTopLens('net')">Net</button>`;}
+let rcPick=null;
+let editMark={};
+const editBtn=m=>`<button class="ghost ${m}" style="width:100%" onclick="unconfirm(true)">Edit this hole</button>`;
+function editBar(h,inn){
+  if(isReview())return '';
+  const k=(S.round.startedAt||0)+'-'+h;
+  if(inn){delete editMark[k];return editBtn('mb');}
+  return editMark[k]?`<button class="ghost mb editing" style="width:100%" disabled>Editing hole ${h+1} · Confirm when done</button>`:'';
+}
+function rowCls(h,i,lk){return lk==='locked'?'rowlocked':(lk==='mine'?'rowmine':'')+(holeIn(h)&&!isReview()&&!rideBlank(h,i)?' shut':'');}
 function setTopLens(v){topLens=v;try{localStorage.setItem('btTopLens',v);}catch(e){}render();}
 function reviewBanner(){
   if(!isReview())return '';
@@ -6224,22 +6328,16 @@ function runningTotalsCard(){
       foot=eng.bets[L].filter(b=>!b.press).map(b=>`${b.seg[0].toUpperCase()} ${sgn(b.up)}`).join(' · ');}
     else if(g==='skins'){foot=eng.pot[L]>0?fmtMoney(eng.pot[L])+' riding':'points won';}
     else if(g==='rabbit'){foot=rabbitNowTxt(eng,L);}
-    else if(g==='banker'){foot=bankerWaits(S.round.cur)?'🏦 Banker from '+bankerFrom(S.round.cur):'🏦 '+esc(first(bankerOf(S.round.cur)))+' banks this hole';}
+    else if(g==='banker'){foot=bankerWaits(S.round.cur)?'🏦 Banker from '+bankerFrom(S.round.cur):'🏦 '+esc(first(bankerOf(S.round.cur)))+' banks hole '+(S.round.cur+1);}
     else foot='points';
   }
   return `<div class="card" style="padding:12px 10px 8px"><div style="display:flex;gap:6px">${tiles}</div>
     <div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-top:7px">
-      <button class="ghost ${L==='gross'?'sel':''}" style="min-height:36px;padding:6px 16px;font-size:14px${L==='gross'?'':';color:var(--ink3);border-color:var(--line);box-shadow:2px 2px 0 rgba(0,0,0,.2)'}" onclick="setTopLens('gross')">Gross</button>
-      <button class="ghost ${L==='net'?'sel':''}" style="min-height:36px;padding:6px 16px;font-size:14px${L==='net'?'':';color:var(--ink3);border-color:var(--line);box-shadow:2px 2px 0 rgba(0,0,0,.2)'}" onclick="setTopLens('net')">Net</button>
+      ${lensBtnsHTML(L)}
       ${g==='bestball'?'':`<span class="tiny">${foot?foot+' · ':''}thru ${thru}</span>`}
     </div></div>`;
 }
-function holeNavHTML(){
-  const h=S.round.cur;
-  return `<div class="card"><div class="holegrid">${playOrder().map(i=>{
-    return `<button class="${holeIn(i)?'done':''} ${i===h?'cur':''}" onclick="jumpHole(${i})">${i+1}</button>`;}).join('')}</div>
-    ${paceLine()}</div>`;
-}
+function holeNavHTML(){return paceLine();}
 function fmtPts(u){
   const neg=u<0?'−':'';u=Math.abs(u);
   const w=Math.floor(u/12),r=u%12;
@@ -8213,7 +8311,7 @@ function typedAskHTML(){
       <div class="stepper"><button onclick="typedStep(${i},-1)">−</button><span class="val num">${a.v[i]}</span><button onclick="typedStep(${i},1)">+</button></div></div>
       ${typedPuttsOn(i,a.h)?`<div class="tiny">Putts</div><div class="puttrow">${[0,1,2,3,4].map(x=>`<button class="puttbtn" style="${a.p[i]===x?'background:var(--green-lt);border-color:var(--green);color:var(--green-mid)':''}" onclick="typedPutt(${i},${x})">${x===4?'4+':x}</button>`).join('')}</div>`:''}`).join('')}
     <button class="big mt" style="width:100%" ${ready?'':'disabled'} onclick="typedDone()">${ready?'✓ Save their scores':'Tap their putts first'}</button>
-    <button class="ghost mt" style="width:100%" onclick="typedLater()">Score them on the Score screen</button>
+    <button class="ghost mt" style="width:100%" onclick="typedLater()">Score them on Edit Score</button>
   </div></div>`;
 }
 function typedStep(i,d){const a=typedAsk;if(!a)return;a.v[i]=Math.min(15,Math.max(1,(a.v[i]||4)+d));paintTypedAsk();}
@@ -8371,7 +8469,7 @@ function vMap(){
       const lbl=live?'🔄 Manual ON':manualLbl(started);
       return `<button id="manualbtn" onclick="manualModeTap()" style="position:fixed;left:max(10px,calc(50vw - 230px));bottom:calc(var(--mapbarH) + 116px);z-index:6;height:46px;padding:0 14px;background:var(--card);border:2px solid ${bc};border-radius:12px;color:${bc};font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:17px;letter-spacing:.5px;box-shadow:2px 2px 0 rgba(0,0,0,.35)">${lbl}</button>${live?setGreenBtnHTML()+setTeeBtnHTML():''}`;
     }catch(e){return '';}})()}
-  <button onclick="go(gpsOnly()?'setup':'hole')" class="mapback">Back</button>${mapHelpChipHTML()}
+  ${mapHelpChipHTML()}
   ${gpsOnly()?'':`<button id="mapconfirm" onclick="mapConfirm()" style="position:fixed;right:max(10px,calc(50vw - 230px));bottom:calc(var(--mapbarH) + 62px);z-index:6;width:126px;height:46px;background:${mapScoreState()==='in'?'var(--green-lt)':mapScoreState()==='armed'?'#2b86ec':'rgba(15,21,34,.82)'};border:2px solid ${mapScoreState()==='in'?'var(--green)':mapScoreState()==='armed'?'var(--elec-dk,#1c5eb0)':'var(--line)'};border-radius:12px;color:${mapScoreState()==='in'?'var(--green-ink)':mapScoreState()==='armed'?'#eef6ff':'var(--ink3)'};font-family:Rajdhani,Inter,sans-serif;font-weight:700;font-size:${mapScoreState()==='in'?'15px':'19px'};box-shadow:2px 2px 0 rgba(0,0,0,.35)">${mapConfirmLabel()}</button>
   <div style="position:fixed;right:max(10px,calc(50vw - 230px));bottom:calc(var(--mapbarH) + 8px);z-index:6;display:flex;align-items:center;background:var(--card);border:2px solid var(--green);border-radius:12px;overflow:hidden;box-shadow:2px 2px 0 rgba(0,0,0,.35)">
     <button onclick="mapChScore(-1)" style="width:42px;height:46px;background:none;border:none;color:var(--elec);font-size:24px;font-weight:800">−</button>
@@ -10128,6 +10226,7 @@ let aimGlassKey='',aimGlassFrom=null;
 function aimRects(){
   const r=[];document.querySelectorAll('.mapback,.helpchip.onmap,#windrose').forEach(b=>{
     const q=b.getBoundingClientRect();if(q.width&&q.height&&getComputedStyle(b).visibility!=='hidden')r.push(q);});
+  try{const n=navTabRect();if(n)r.push(n);}catch(e){}
   return r;
 }
 function rectHits(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;}
@@ -12049,7 +12148,7 @@ function render(){
     const onThisScreen=window.__lastScr===scr&&a&&el&&el.contains(a);
     if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&!onThisScreen)try{a.blur();}catch(e){}
   }
-  let html='';
+  let html='';navWant=false;if(S.screen!=='hole')rcPick=null;
   if(goBackPage) html=vGoBack();
   else if(installGateOn()) html=vInstallGate();
   else if(scr==='home') html=vHome();
@@ -12120,6 +12219,7 @@ function render(){
   else if(scr==='shotview')requestAnimationFrame(initShotView);
   else teardownMap();
   wakeSync();
+  try{navSync();}catch(e){}
   try{clubSheetSync();}catch(e){}
   try{bfNotePaint();}catch(e){}
 }
@@ -12366,7 +12466,7 @@ function newGamesAskSync(){
   const names=newGamesAsk.games.map(g=>gameNameSafe(g)).join(' + ');
   const html=`<div class="vfWrap" role="dialog" aria-modal="true"><div class="vfCard" style="max-width:460px;max-height:86vh;overflow-y:auto">
     <h2 class="vfTitle">Set up ${esc(names)}</h2>
-    <div class="tiny mb">Check these before you play. Later: Setup › Adjust Round Settings.</div>
+    <div class="tiny mb">Check these before you play. Later: Menu › Setup › Adjust Round Settings.</div>
     ${cards}
     <button class="big mt" style="width:100%" onclick="newGamesDone()">✓ Looks good</button></div></div>`;
   if(el&&el._h===html)return;
@@ -12589,12 +12689,9 @@ function gamePickSheetHTML(){
 }
 function gamePickCardHTML(){
   if(mainGameNow()==='scramble')return '';
-  const n=gamesOn().length;
   if(isReview())return `<div class="card"><h2>🤔 What If You'd Played a Different Game..?</h2>
-    <div class="tiny">Want to know how this round would have turned out with a different game, or one more added? Pick it here — Standings scores it off this same card.</div>
     <button class="ghost mt" style="width:100%" onclick="openGamePick()">Choose Game(s)</button></div>`;
   return `<div class="card"><h2>⚔️ Wanna Play More Than One Game..?</h2>
-    <div class="tiny">One scorecard, every game scored its own way — Settle the Score nets the whole pile into one total.${n>1?` You're playing <b>${n}</b> right now.`:''}</div>
     <button class="ghost mt" style="width:100%" onclick="openGamePick()">Choose Game(s)</button></div>`;
 }
 function go(scr){S.screen=scr;save();render();if(scr==='history')setTimeout(()=>{try{histPull(60000);}catch(e){}},300);}
@@ -12660,13 +12757,69 @@ function vInstallGate(){
     <button class="ghost" style="width:100%;margin-top:4px" onclick="installGateSkip()">${(btCheerLink||bfCheerIntent)?'React here in the browser instead':"I'll stay in the browser for now"}</button>
   </main>`;
 }
-function tabs(sel){
-  return `<nav class="tabs">
-    <button class="${sel==='hole'?'sel':''}" onclick="go('hole')"><span class="ic">⛳</span>Score</button>
-    <button class="${sel==='map'?'sel':''}" onclick="openMap()"><span class="ic">🛰</span>GPS</button>
-    <button class="${sel==='standings'||sel==='settle'?'sel':''}" onclick="go('standings')"><span class="ic">🏆</span>Standings</button>
-    <button onclick="go('home')"><span class="ic" style="line-height:25px"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></span>Setup</button>
-  </nav>`;
+let navWant=false;
+function tabs(sel){navWant=true;return '';}
+const NAV_GEAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>';
+let navOpen=false,navScr='',navKind=null,navAt=0,navShutT=0;
+function navOn(){
+  try{
+    if(goBackPage||installGateOn()||coursePreview)return false;
+    if(/^(home|start|pickgame|shotview|gamesettings)$/.test(S.screen))return false;
+    return navWant||S.screen==='map'||!!(S.round&&S.round.started);
+  }catch(e){return false;}
+}
+function navSel(){return S.screen==='settle'?'standings':S.screen;}
+function navHTML(){
+  const b=(k,ic,l)=>`<button data-k="${k}" onclick="navGo('${k}')"><span class="ic">${ic}</span>${l}</button>`;
+  return `<div class="navback" onclick="navClose()"></div>
+  <div class="navslide">
+    <button class="navtab" onclick="navToggle()" aria-expanded="false" aria-controls="navlist"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" aria-hidden="true"><path d="M9 2 L2.5 9 L9 16" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button>
+    <nav class="navlist" id="navlist" aria-label="Menu">${b('map','🛰','GPS/Map')}${gpsOnly()?b('setup','📍','Options'):b('hole','⛳','Edit Score')+b('standings','🏆','Standings')}${b('home',NAV_GEAR,'Setup')}</nav>
+  </div>`;
+}
+function navSync(){
+  let d=document.getElementById('navd');const on=navOn(),R=document.documentElement;
+  R.classList.toggle('navon',on);
+  R.classList.toggle('navplay',on&&/^(hole|standings|settle)$/.test(S.screen));
+  if(!on){navOpen=false;navScr='';R.classList.toggle('navup',false);if(d&&d.className!=='off')d.className='off';return;}
+  if(!d){
+    d=document.createElement('div');d.id='navd';document.body.appendChild(d);navKind=null;
+    let x0=null,y0=0;
+    d.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;});
+    addEventListener('pointerup',e=>{if(x0==null||!navOn())return;const dx=e.clientX-x0,dy=Math.abs(e.clientY-y0);x0=null;
+      if(Math.abs(dx)>28&&Math.abs(dx)>dy&&(dx<0)!==navOpen){navSet(dx<0);navAt=Date.now();}});
+    addEventListener('pointercancel',()=>{x0=null;});
+    addEventListener('resize',()=>{try{navSync();}catch(e){}});
+    addEventListener('keydown',e=>{if(e.key==='Escape'&&navOpen)navClose();});
+  }
+  if(navScr!==S.screen){navScr=S.screen;if(navOpen)navSet(false);}
+  const t=document.querySelector('#app header.top');if(t){const y=Math.round(t.getBoundingClientRect().bottom)+'px';if(R.style.getPropertyValue('--navtop')!==y)R.style.setProperty('--navtop',y);}
+  const g=gpsOnly(),sel=navSel();
+  if(navKind!==g){navKind=g;d.innerHTML=navHTML();}
+  d.querySelectorAll('.navlist button').forEach(b=>{const k=b.getAttribute('data-k');
+    if(b.classList.contains('sel')===(k===sel))return;b.classList.toggle('sel',k===sel);if(k===sel)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  if(d.className==='off')d.className='';
+}
+function navSet(open){
+  const d=document.getElementById('navd');navOpen=!!open;if(!d)return;
+  clearTimeout(navShutT);d.className=open?'open':'shut';document.documentElement.classList.toggle('navup',navOpen);
+  if(!open)navShutT=setTimeout(()=>{if(d.className==='shut')d.className='';},320);
+  d.querySelector('.navtab').setAttribute('aria-expanded',open?'true':'false');
+}
+function navToggle(){if(Date.now()-navAt<300)return;navAt=Date.now();navSet(!navOpen);}
+function navClose(){if(Date.now()-navAt<300)return;navAt=Date.now();navSet(false);}
+function navGo(k){
+  if(Date.now()-navAt<300)return;
+  navAt=Date.now();navSet(false);
+  if(k===navSel())return;
+  if(S.screen==='roundopts')propDraft=null;
+  if(k==='map')return openMap();
+  go(k);
+}
+function navTabRect(){
+  const d=document.getElementById('navd'),t=d&&d.querySelector('.navtab');if(!t||!d.offsetWidth||!navOn())return null;
+  const c=d.getBoundingClientRect(),y=parseFloat(document.documentElement.style.getPropertyValue('--navtop'))||77;
+  return {left:c.right-t.offsetWidth,right:c.right,top:y,bottom:y+t.offsetHeight,width:t.offsetWidth,height:t.offsetHeight};
 }
 
 function currentGameKey(){
@@ -12956,9 +13109,9 @@ function vHome(){
   <div class="center" style="margin:10px 0 18px"><img src="${art('/banner.jpg')}" alt="Battle Tees" style="width:100%;aspect-ratio:1200/509;display:block;border-radius:14px;border:2px solid var(--green);box-shadow:4px 4px 0 var(--green)" onerror="this.outerHTML='<h1 style=&quot;color:var(--green-ink);font-size:20px&quot;>Battle Tees</h1>'"></div>
   ${inRound||ageOffline()?'':vfNagHTML()}
   ${(!inRound&&S.share&&S.share.on&&S.share.creator&&S.share.code)?`<div class="card" style="border-color:var(--amber)">
-    <h2 style="color:var(--amber)">Room open · code ${esc(S.share.code)}</h2>
-    <div class="tiny mb">${esc(S.config.groupName||'Your group')} has been invited but the round hasn't started. Pick it back up, or close the room to take the invitation off their phones.</div>
-    <div style="display:flex;gap:6px;align-items:stretch"><button class="big" style="flex:1;margin:0" onclick="resumeOpenRoom()">Continue setup →</button><button class="ghost danger" style="flex:0 0 auto;margin:0;height:auto;align-self:stretch;display:flex;align-items:center" onclick="leaveShare();render()">Close room</button></div></div>`:''}
+    <h2 style="color:var(--amber)">Round open · code ${esc(S.share.code)}</h2>
+    <div class="tiny mb">${esc(S.config.groupName||'Your group')} has been invited but the round hasn't started. Pick it back up, or close the round to take the invitation off their phones.</div>
+    <div style="display:flex;gap:6px;align-items:stretch"><button class="big" style="flex:1;margin:0" onclick="resumeOpenRoom()">Continue setup →</button><button class="ghost danger" style="flex:0 0 auto;margin:0;height:auto;align-self:stretch;display:flex;align-items:center" onclick="leaveShare();render()">Close round</button></div></div>`:''}
   ${inviteCardsHTML()}
   ${!inRound?`
   <button class="big hb" style="font-family:Cinzel,Rajdhani,Inter,serif;font-weight:700;font-size:min(33px,calc(9.6vw - 5px));letter-spacing:1.6px;text-shadow:0 1px 0 rgba(0,0,0,.35);padding:20px 0" onclick="startWizard()">⚔️ START ROUND ⚔️</button>
@@ -12995,23 +13148,23 @@ function vHome(){
       <div class="tiny mt">This round is already finished and in your history. Fix a score if you need to; Done puts it back and returns you to Past Rounds.</div>
     `:`
       <button class="big" onclick="go('hole')">Continue Round</button>
-      <button class="ghost mt" style="width:100%" onclick="openRoundOpts()">⚙️ Adjust Round Settings</button>
+      <button class="ghost asbig mt" onclick="openRoundOpts()">⚙️ Adjust Round Settings</button>
       <button class="big danger mt" onclick="askEndRound()">End Round Now</button>
     `}
     ${S.share.on&&!S.share.bf?`<div class="row mt" style="border-top:1px solid var(--line)">
         <span class="tiny">Live sync · <b class="num" style="font-size:16px;letter-spacing:2px">${esc(S.share.code)}</b> ${sockOpen?'<span style="color:var(--elec)">● connected</span>':'<span style="color:var(--red)">○ reconnecting…</span>'}</span>
         ${S.share.creator
-          ?`<button class="ghost danger" style="flex:none;max-width:60%;white-space:normal;line-height:1.2" onclick="cancelRound()">${armCancel?'⚠️ Tap Again — Everyone Out, Nothing Saved':'✕ Cancel & Close Room'}</button>`
+          ?`<button class="ghost danger" style="flex:none;max-width:60%;white-space:normal;line-height:1.2" onclick="cancelRound()">${armCancel?'⚠️ Tap Again — Everyone Out, Nothing Saved':'✕ Cancel & Close Round'}</button>`
           :`<button class="ghost danger" style="flex:none;max-width:60%;white-space:normal;line-height:1.2" onclick="leaveRoom()">${leaveArmed()?'⚠️ Tap Again — They Play On Without You':'Leave'}</button>`}</div>
       <button class="ghost mt" style="width:100%" onclick="mergeIntoRound()">⚔️ Merge into another group's round</button>
-      <div class="tiny mt">Met another group on the tee? Whoever's room you join, everyone's holes so far come along — then pick the game for the foursome under <b>Choose Game(s)</b>.</div>
-      ${S.share.creator?`<div class="tiny mt">• <b>Cancel &amp; Close Room</b> kicks everyone out and keeps nothing — for a false start.</div>
+      <div class="tiny mt">Met another group on the tee? Whoever's round you join, everyone's holes so far come along — then pick the game for the foursome under <b>Choose Game(s)</b>.</div>
+      ${S.share.creator?`<div class="tiny mt">• <b>Cancel &amp; Close Round</b> kicks everyone out and keeps nothing — for a false start.</div>
       <div class="tiny">• <b>End Round Now</b> ends and saves <i>your</i> round — everyone else keeps playing, and can still score your row.</div>`:''}`
       :(S.round.reopened||ageOffline())?''
-      :(S.share.on&&S.share.bf&&S.share.creator)?`<button class="ghost mt" style="width:100%" onclick="inviteFromMap();render()">👥 Open Room To Nearby Players — <b class="num" style="letter-spacing:2px">${esc(S.share.code)}</b></button>
+      :(S.share.on&&S.share.bf&&S.share.creator)?`<button class="ghost asbig long mt" onclick="inviteFromMap();render()">👥 Open Round To Nearby Players — <b class="num" style="letter-spacing:2px">${esc(S.share.code)}</b></button>
         <div class="tiny mt">Players near you pick it from <b>Join a round</b>; anyone can enter the code — your scores so far come with you. Typing the code works even before you tap.</div>
         ${S.share.early&&S.round.started?`<button class="ghost mt" style="width:100%" onclick="mergeIntoRound()">⚔️ Merge into another group's round</button>`:''}`
-      :`<button class="ghost mt" style="width:100%" onclick="goGroup()">👥 Make This A Group Round</button>
+      :`<button class="ghost asbig mt" onclick="goGroup()">👥 Make This A Group Round</button>
         ${S.round.started?`<button class="ghost mt" style="width:100%" onclick="mergeIntoRound()">⚔️ Merge into another group's round</button>
         <div class="tiny mt">Two groups, one tee: one of you makes a group round, the other merges into it — everyone's holes so far come along.</div>`:''}
         <div class="tiny mt">Get a code your group can join — your scores so far come with you.</div>`}
@@ -13221,33 +13374,33 @@ const FAQ=[
   ['Start a round',
    'Tap <b>START ROUND</b> on Home, then:<ul style="margin:6px 0 2px;padding-left:18px"><li><b>Just me</b> (solo stroke play), <b>Multi-player</b> (2–4 golfers, any game) or <b>Join an existing round</b>.</li><li>For a group: how many golfers, then fill the seats with <b>Nearby</b>, <b>Saved</b> or <b>Type a name</b> (you’re Player 1). <b>Move on to pick the game</b>, change any of its options or leave them, then <b>Next — pick the course</b>.</li><li>Pick the course, then <b>Next — how many holes</b>: <b>All 18</b>, <b>Front 9</b> or <b>Back 9</b>, and the <b>First tee</b> if you’re starting somewhere else. A 9-hole course plays 9 (for 18, play it as two rounds), unless its card has its own second nine.</li><li>Tap <b>Start Round</b> and <b>Confirm your tees</b>. The round opens on the GPS map of your first hole.</li></ul>'],
   ['Get everyone into the same round',
-   'Under <b>Nearby</b> you’ll see phones near you with Battle Tees open. Add them and they’re invited when you start — the invitation pops up on their phone (<b>Accept round invitation</b>). Anyone else joins from their own phone: <b>START ROUND</b> › <b>Join an existing round</b> lists rounds started near you, or they type your code under <b>Or type the code</b>. Your code is at the top of your GPS screen (<b>JOIN CODE</b>) and under the hole number on your Score screen. Golfers with no phone: add them with <b>Type a name</b> and you score them. Joining mid-round is fine — if they were already scoring on their own phone, the holes they already scored come with them.'],
+   'Under <b>Nearby</b> you’ll see phones near you with Battle Tees open. Add them and they’re invited when you start — the invitation pops up on their phone (<b>Accept round invitation</b>). Anyone else joins from their own phone: <b>START ROUND</b> › <b>Join an existing round</b> lists rounds started near you, or they type your code under <b>Or type the code</b>. Your code is at the top of your GPS screen (<b>JOIN CODE</b>) and under the hole number on Edit Score. Golfers with no phone: add them with <b>Type a name</b> and you score them. Joining mid-round is fine — if they were already scoring on their own phone, the holes they already scored come with them.'],
   ['Pick and stack games',
    'Pick the game when you set up the round: Wolf, Vegas, Skins, Match Play, 9’s, Best Ball, Scramble, Alternate Shot, Chapman, Sixes, Umbrella, Quota, Stableford, Bingo Bango Bongo, Nassau, Rabbit or Banker. Stroke sits on top — a round with no game picked is plain stroke play. Hammer is a double-or-fold add-on you switch on in Best Ball or Sixes options. To play more than one game off the same card, tap <b>Choose Game(s)</b> on Standings. Junk and Snake are side games only, added there. Scramble plays alone, Best Ball and Sixes are one or the other, Match Play can only be the main game, and any game that doesn’t fit your group’s size is grayed out with the reason. How each game works: Home › <b>Games &amp; rules</b>.'],
   ['Add a game mid-round',
-   'Tap the <b>Setup</b> tab, then <b>⚙️ Adjust Round Settings</b>, and add or drop games with <b>Choose Game(s)</b>. Game options — the <b>Handicap allowance</b>, <b>Scored as</b> and each game’s own settings — change right away before the first hole. Once a hole is in, a change asks the group: every phone gets a box to <b>Approve</b> or <b>Disapprove</b>, one No cancels it, and whoever asks picks <b>Holes still to play</b> or <b>Whole round</b> (point weights, Skins, Nassau, Rabbit and Snake settings count for the whole round). Most games added mid-round score the whole round from the scores already on the card; Junk and Snake count from the hole you add them. Wolf, Bingo Bango Bongo and Banker need taps on every hole, so they can only be added until your 2nd hole is scored; they count from the hole you add them. Team pairings and which holes you’re playing are set for the round once scoring starts; in a team game you add later, partners or mystery partners can be picked until the next hole is in. Every phone in a group plays the same options: when someone changes one before the first hole, the other phones get a note like “Greg changed Handicap % 100% → 90%”, and Standings shows the last change.'],
+   'Tap <b>Menu</b>, then <b>Setup</b>, then <b>⚙️ Adjust Round Settings</b>, and add or drop games with <b>Choose Game(s)</b>. Game options — the <b>Handicap allowance</b>, <b>Scored as</b> and each game’s own settings — change right away before the first hole. Once a hole is in, a change asks the group: every phone gets a box to <b>Approve</b> or <b>Disapprove</b>, one No cancels it, and whoever asks picks <b>Holes still to play</b> or <b>Whole round</b> (point weights, Skins, Nassau, Rabbit and Snake settings count for the whole round). Most games added mid-round score the whole round from the scores already on the card; Junk and Snake count from the hole you add them. Wolf, Bingo Bango Bongo and Banker need taps on every hole, so they can only be added until your 2nd hole is scored; they count from the hole you add them. Team pairings and which holes you’re playing are set for the round once scoring starts; in a team game you add later, partners or mystery partners can be picked until the next hole is in. Every phone in a group plays the same options: when someone changes one before the first hole, the other phones get a note like “Greg changed Handicap % 100% → 90%”, and Standings shows the last change.'],
   ['Score a hole',
-   'On the <b>Score</b> screen, set each golfer’s score with − and +. Dots (●) beside a name mark a handicap stroke on that hole — the main game’s strokes (Quota and Bingo Bango Bongo show none). If every row is on your phone, tap <b>Confirm hole</b>. In a group where others have the app, each phone confirms its own rows with <b>Confirm my score</b>; the last one in closes the hole, and the winner splash pops up on every phone. Change your score after you’ve confirmed it and <b>Confirm my score</b> comes back — tap it to send the change. A row another phone keeps is locked — tap ✎ to score a golfer whose phone died. To fix a hole, tap its number in the strip at the bottom, then <b>Edit this hole</b>.'],
+   'Tap <b>Menu</b>, then <b>Edit Score</b>, and set each golfer’s score with − and +. Dots (●) beside a name mark a handicap stroke on that hole — the main game’s strokes (Quota and Bingo Bango Bongo show none). If every row is on your phone, tap <b>Confirm hole</b>. In a group where others have the app, each phone confirms its own rows with <b>Confirm my score</b>; the last one in closes the hole, and the winner splash pops up on every phone. Change your score after you’ve confirmed it and <b>Confirm my score</b> comes back — tap it to send the change. A row another phone keeps is locked — tap ✎ to score a golfer whose phone died. To fix a hole, tap it on the scorecard at the top, then <b>Edit this hole</b>: the scores are gray until you do. <b>Front 9</b> and <b>Back 9</b> switch the card.'],
   ['Putts, bunkers, chips and penalties',
-   'Settings › <b>📊 Track extras</b> turns each one on for you: <b>Putts</b> (on to start), <b>Bunker shots</b>, <b>Chips</b> and <b>Penalties</b>. With Putts on, a 0–4+ sheet asks for your putts the moment you confirm a hole (<b>Not this hole</b> skips one). The others add an <b>Extras</b> card with − and + on the Score screen. Each golfer switches their own on from their own phone. Your putting stats only count rounds where you answered every hole.'],
+   'Settings › <b>📊 Track extras</b> turns each one on for you: <b>Putts</b> (on to start), <b>Bunker shots</b>, <b>Chips</b> and <b>Penalties</b>. With Putts on, a 0–4+ sheet asks for your putts the moment you confirm a hole (<b>Not this hole</b> skips one). The others add an <b>Extras</b> card with − and + on Edit Score. Each golfer switches their own on from their own phone. Your putting stats only count rounds where you answered every hole.'],
   ['Someone joins late',
    'They join with your code and play from the hole they join. Their phone offers <b>⏪ Catch up</b> for the holes they missed — <b>Enter scores</b> or <b>Skip</b>. Points between two golfers only count holes both of them played, and a newcomer never changes anyone else’s strokes. If the game’s seats are full — a third golfer in a 1 v 1 Match Play, say — the newcomer plays stroke only against the course and shows under <b>Everyone · stroke play</b> on Standings. Once the card has four, the group is asked about the <b>New players</b>: <b>Team up</b> (a 2 v 2 Best Ball), <b>Their own match</b> (a second match, in Match Play) or <b>Just keep score</b>. The card holds four golfers; a fifth phone sees <b>This round is full</b> and can <b>Watch</b> it on the Battlefield or <b>Start my own</b>.'],
   ['Two groups, one round',
-   'Two twosomes on the same tee? One group needs a code: a Multi-player round already has one (<b>JOIN CODE</b> on the GPS screen), and a Just me round gets one with <b>Make This A Group Round</b> on the Round in progress card (the <b>Setup</b> tab). The other group taps <b>Merge into another group\'s round</b> on that same card and joins with the code. Everyone’s holes so far come along; then pick the game for the foursome with <b>Choose Game(s)</b>. The card holds four golfers.'],
+   'Two twosomes on the same tee? One group needs a code: a Multi-player round already has one (<b>JOIN CODE</b> on the GPS screen), and a Just me round gets one with <b>Make This A Group Round</b> on the Round in progress card (<b>Menu</b>, then <b>Setup</b>). The other group taps <b>Merge into another group\'s round</b> on that same card and joins with the code. Everyone’s holes so far come along; then pick the game for the foursome with <b>Choose Game(s)</b>. The card holds four golfers.'],
   ['No signal on the course',
-   'Keep scoring. Everything you enter is kept on your phone and syncs to the group the moment the signal returns — until then the Score screen shows ○ will sync beside the code. The wind forecast is fetched when you start the round, so it’s there even where there’s no signal. If the app can’t reach the Battle Tees relay, the Nearby and Join screens say so; scoring on your phone still works.'],
+   'Keep scoring. Everything you enter is kept on your phone and syncs to the group the moment the signal returns — until then Edit Score shows ○ will sync beside the code. The wind forecast is fetched when you start the round, so it’s there even where there’s no signal. If the app can’t reach the Battle Tees relay, the Nearby and Join screens say so; scoring on your phone still works.'],
   ['“Update Battle Tees”',
    'Now and then we change how a stroke or a point is counted. If someone in your group is on newer scoring rules than you, your phone asks you to <b>Update Battle Tees</b>. Tap <b>Update now</b>: the app reloads on the new version, and your round is saved. <b>Later</b> hides the question, but an <b>Update needed</b> card stays until you do. The rest of the group sees “Mike needs an update” until that phone catches up — closing and reopening Battle Tees does it. That way every phone scores the same.'],
   ['“Still playing?”',
    'Open Battle Tees after 2 hours with no new score and it asks <b>Still playing?</b> <b>Keep playing</b> carries on — a rain delay, or a paper card you’ll type in later. <b>End the round</b> ends it as of 20 minutes after your last score. After 8 hours with no score the round ends on its own, and a round with nothing scored is dropped.'],
   ['End the round',
-   'Confirm the last hole and you land on Standings with <b>Confirm round is over?</b> — <b>Yes — my round is over</b> files it under <b>Rounds</b> with its card, stats and challenges. To stop early, tap the <b>Setup</b> tab, then <b>End Round Now</b>. If any holes are blank it tells you which: <b>Let me finish scoring</b>, or <b>End the round anyway</b> (blank holes are left out of your totals and stats). Ending is yours alone — it stops your clock, saves your round and unlinks you; everyone else keeps playing and can still score your row. A false start? Whoever started the round can tap <b>Cancel &amp; Close Room</b> twice: everyone out, nothing saved.'],
+   'Confirm the last hole and you land on Standings with <b>Confirm round is over?</b> — <b>Yes — my round is over</b> files it under <b>Rounds</b> with its card, stats and challenges. To stop early, tap <b>Menu</b>, then <b>Setup</b>, then <b>End Round Now</b>. If any holes are blank it tells you which: <b>Let me finish scoring</b>, or <b>End the round anyway</b> (blank holes are left out of your totals and stats). Ending is yours alone — it stops your clock, saves your round and unlinks you; everyone else keeps playing and can still score your row. A false start? Whoever started the round can tap <b>Cancel &amp; Close Round</b> twice: everyone out, nothing saved.'],
  ]],
  ['The GPS map',[
   ['Read the map',
-   'Tap <b>GPS</b> at the bottom. The green sits at the top, you at the bottom, and the map re-frames as you walk. The header shows the hole, par and stroke index, whether you’ve scored it, and your score to par. The numbers at the bottom, <b>F</b>, <b>M</b> and <b>B</b>, are always the real yardages to the front, middle and back of the green from where you stand. ◀ and ▶ change holes; <b>Back</b> goes to the Score screen.'],
+   'Tap <b>Menu</b>, then <b>GPS/Map</b>. The green sits at the top, you at the bottom, and the map re-frames as you walk. The header shows the hole, par and stroke index, whether you’ve scored it, and your score to par. The numbers at the bottom, <b>F</b>, <b>M</b> and <b>B</b>, are always the real yardages to the front, middle and back of the green from where you stand. ◀ and ▶ change holes; <b>Menu</b> at the top right takes you to <b>Edit Score</b>, <b>Standings</b> and <b>Setup</b>.'],
   ['Score It, FW and GIR',
-   'Bottom right: set your score with − and +, tap <b>Score It</b> — it turns to <b>✓ Confirm</b> — and tap again. The map moves on to the next open hole. Left untouched, it cards the number shown, which starts at par. Bottom left, above <b>Track It</b>, tap <b>FW</b> and <b>GIR</b> for your fairway and green in regulation (no FW on a par 3). Score It cards <b>your</b> score. Scoring for golfers without the app? Right after your putts, <b>The rest of your card</b> asks for their score — and their putts only when Snake, or Junk with 3-putts on, needs them — or tap <b>Score them on the Score screen</b>. The hole waits until they’re in.'],
+   'Bottom right: set your score with − and +, tap <b>Score It</b> — it turns to <b>✓ Confirm</b> — and tap again. The map moves on to the next open hole. Left untouched, it cards the number shown, which starts at par. Bottom left, above <b>Track It</b>, tap <b>FW</b> and <b>GIR</b> for your fairway and green in regulation (no FW on a par 3). Score It cards <b>your</b> score. Scoring for golfers without the app? Right after your putts, <b>The rest of your card</b> asks for their score — and their putts only when Snake, or Junk with 3-putts on, needs them — or tap <b>Score them on Edit Score</b>. The hole waits until they’re in.'],
   ['Measure a layup or any spot',
    'Tap the map to drop a crosshair; each leg of the line shows its yardage. Drag a crosshair to move it, tap it to remove it. A second tap adds a second crosshair; with two placed, a new tap moves the nearer one.'],
   ['Move the aim point on the green',
@@ -13265,9 +13418,9 @@ const FAQ=[
   ['Track a shot',
    'Tap <b>Track It</b> at your ball, hit, walk to where it finished and tap <b>Mark It</b>. The app measures the shot and asks what club you hit (or <b>Skip — just log the distance</b>). ✕ cancels a shot you haven’t marked; <b>Undo Track It</b> takes back the one you just logged. Set your own club list in <b>Players</b> › <b>Edit</b> on your row › <b>🎒 My Bag</b> › <b>Set my clubs</b> — custom clubs and their order included.'],
   ['Banker picks from the cart',
-   'With Banker in the round, a 🏦 chip sits above FW and GIR showing your points — or <b>You bank</b> when it’s your hole. Nothing pops up over the GPS on its own. Back at the cart after the tee shots, tap the chip to pick your points and <b>Double mine</b>; the banker gets <b>Double everyone’s</b> instead (two taps, and it’s final). The same picks are on the Banker card on the Score screen.'],
+   'With Banker in the round, a 🏦 chip sits above FW and GIR showing your points — or <b>You bank</b> when it’s your hole. Nothing pops up over the GPS on its own. Back at the cart after the tee shots, tap the chip to pick your points and <b>Double mine</b>; the banker gets <b>Double everyone’s</b> instead (two taps, and it’s final). The same picks are on the Banker card on Edit Score.'],
   ['GPS only, no scorecard',
-   'Home › <b>GPS Rangefinder (No Score)</b> gives you the map, the yardages and the wind with no game and no card. <b>Back</b> from the map lands on its own card: <b>Back to the GPS</b>, <b>Change course</b>, <b>Join an existing round</b> or <b>End rangefinder</b>.'],
+   'Home › <b>GPS Rangefinder (No Score)</b> gives you the map, the yardages and the wind with no game and no card. <b>Menu</b>, then <b>Options</b>, opens its own card: <b>Back to the GPS</b>, <b>Change course</b>, <b>Join an existing round</b> or <b>End rangefinder</b>.'],
  ]],
  ['Wind',[
   ['What the wind arrows show',
@@ -13293,7 +13446,7 @@ const FAQ=[
   ['Handicap allowance',
    '<b>Handicap allowance</b>, under <b>Scoring options</b>, scales every golfer’s strokes from 100% down to 50%, in 5% steps. At 90%, Greg’s 8 strokes become 7 (7.2, rounded). Set it before the first hole, in the game’s options. Changing it mid-round asks the group, and it can count for just the holes still to play. The allowance you set carries over to the next round you start; Scored as goes back to Net every round.'],
   ['Plus handicaps',
-   'Type a plus index with the plus sign: +2.4. A plus golfer gives strokes back on the easiest holes: a course handicap of +2 adds a stroke on stroke index 17 and 18. The Score screen shows those as +1 instead of a dot.'],
+   'Type a plus index with the plus sign: +2.4. A plus golfer gives strokes back on the easiest holes: a course handicap of +2 adds a stroke on stroke index 17 and 18. Edit Score shows those as +1 instead of a dot.'],
   ['Whose handicap counts',
    'The one on each golfer’s own phone. A golfer who joins on their own phone brings the index from their profile and picks their own tees, and nobody else can change their index — other phones show <b>🔒 set on their phone</b>. Golfers you add yourself (<b>Type a name</b> or <b>Saved</b>) play off the index you give them; <b>Players</b> › <b>Edit</b> on their row changes it, in the round too, until the second hole is confirmed. A saved golfer with their own Battle Tees profile shows the index from their phone, and it changes on yours when it changes on theirs. Your own index: <b>Players</b> › <b>Edit</b> on your row. A newly typed index plays your next round.'],
   ['Handicaps are set after hole 2',
@@ -13303,7 +13456,7 @@ const FAQ=[
  ]],
  ['Stats and challenges',[
   ['Fairways, greens and your stats',
-   'Tap <b>FW</b> or <b>GIR</b> on the map or the Score screen as you play. Home › <b>Stats</b> shows your won–lost record against other players, your scoring, fairways and greens hit, putting and the other extras, and your club distances from Track It. Rounds where you didn’t track something are left out of that stat, never counted as zero.'],
+   'Tap <b>FW</b> or <b>GIR</b> on the map or on Edit Score as you play. Home › <b>Stats</b> shows your won–lost record against other players, your scoring, fairways and greens hit, putting and the other extras, and your club distances from Track It. Rounds where you didn’t track something are left out of that stat, never counted as zero.'],
   ['Past rounds',
    'Home › <b>Rounds</b> keeps your last 50 finished rounds. <b>Review</b> reopens one to look at it or fix a score; tap <b>Done — Close This Round</b> on Home when you’re finished. <b>Save Data</b> downloads a round to your phone or emails it.'],
   ['Personal Challenges',
@@ -16566,7 +16719,7 @@ function vRules(){
     '<b>One banker a hole:</b> toss a tee for the first one. After that, the low score on the last hole (net in a net round) banks the next one and tees off last. Tie for low? If the banker is in it, the bank stays; if not, toss a tee between the tied players. (House option: the banker rotates in order.)',
     '<b>Pick your points:</b> everyone else plays the banker one-on-one, for any number between the fewest and most points the group sets.',
     '<b>Doubles:</b> after your tee shot, before the banker hits, you can double yours. The banker tees off last, then can double everyone\'s on the hole. That\'s final: nobody doubles after the banker, so 4× your points is the most a hole can be.',
-    'Low score wins each match, a tie pushes. 3 or 4 players, net or gross. The banker\'s card on the Score screen holds the picks.']),'banker')}
+    'Low score wins each match, a tie pushes. 3 or 4 players, net or gross. The banker\'s card on Edit Score holds the picks.']),'banker')}
   ${ruleCard(img('/junk.png',48),'Junk','Points for the good stuff — a side game',li([
     '<b>Every item scores:</b> birdie, eagle, <b>greenie</b> (closest on a par 3, then par), <b>sandy</b> (par after a bunker), <b>barkie</b> (par after hitting a tree), <b>polie</b> (holing a putt longer than the flagstick), <b>chip-in</b>. Splashy (par after the water) and 3-putt are there to switch on.',
     '<b>Set what each is worth</b> in setup — 0 takes it out. A 3-putt can cost points.',
@@ -19295,7 +19448,7 @@ function vHole(){
       const side=(i===wAt||i===rec.partner)?'wolf':'field';
       const net=g!=null?g-dots(i):null;
       const lk=rowLock(h,i);
-      return `<div class="scorebar ${lk==='mine'?'rowmine':lk==='locked'?'rowlocked':''}">
+      return `<div class="scorebar ${rowCls(h,i,lk)}">
         <div style="min-width:118px"><b>${esc(p.name)}</b> ${side==='wolf'?'<span class="pill wolf">wolf side</span>':''}
           <div class="tiny" style="font-size:15.5px">${dotsHTML(dots(i))} ${g!=null&&S.config.lens!=='gross'?`net ${net} · `:''}hcp ${fmtIdx(p.index)}${rowNote(rec,h,i)}</div></div>
         ${lk==='locked'
@@ -19328,17 +19481,16 @@ function vHole(){
     }
     const extrasCard=extrasCardHTML(S.players.map((_,i)=>i), rec);
     body=`<div class="card">
-      ${modeLbl?`<div class="row" style="border:none;padding-top:0"><span class="pill wolf">${modeLbl}</span></div>`:''}
+      ${editBar(h,rec.confirmed)}${modeLbl?`<div class="row" style="border:none;padding-top:0"><span class="pill wolf">${modeLbl}</span></div>`:''}
       ${scoreRows}
       </div>${hamCard}${nasCard}${skCard}${bbbCard}${junkCardHTML(rec,h)}${snakeCardHTML(rec,h)}${rabbitCardHTML(rec,h)}${bankerCardHTML(rec,h)}${ctpRow}${extrasCard}${resultNote}
       ${rec.confirmed
-        ?`${isReview()?'':`<button class="big" onclick="nextHole()">${posOf(h)<playOrder().length-1?'Next hole →':'Finish round'}</button>`}
-          <button class="ghost mt" style="width:100%" onclick="unconfirm(true)">Edit this hole</button>`
+        ?`${isReview()?editBtn('mt'):`<button class="big" onclick="nextHole()">${posOf(h)<playOrder().length-1?'Next hole →':'Finish round'}</button>`}`
         :`${confirmBlockHTML(done)}${reorderHTML()}`}
     `;
   }
   return topbar(`Hole ${h+1} · Par ${hole.par}`,`Handicap ${mySi(h,hole)}${S.share.on?` · ${esc(S.share.code)} ${sockOpen?'●':'○ will sync'}`:''}`,'','hero',`<div style="display:flex;align-items:center;margin-left:auto;gap:12px">${helpChipHTML('score')}${gameBadgeHTML()}</div>`)+`<main>
-    ${reviewBanner()}${runningTotalsCard()}
+    ${reviewBanner()}${roundCardHTML()}
     <div class="wolfcard">
       <div style="flex:1;min-width:0"><b>${esc(names[wAt])} is the Wolf</b>
       <div class="tiny">hits first · ${dots(wAt)>0?`<span class="dots">${'●'.repeat(dots(wAt))}</span> gets ${dots(wAt)===2?'2 strokes':'a stroke'} here`:'no stroke here'}${wolfLastPlaceAt(posOf(h))?' · last place picks up the wolf here':''}</div>
@@ -20602,6 +20754,7 @@ function confirmBlockInner(done){
 }
 function unconfirm(whole){
   if(noSeatSay())return;
+  if(whole===true)editMark[(S.round.startedAt||0)+'-'+S.round.cur]=1;
   if(S.share&&S.share.on&&S.round&&S.round.started&&!isReview()){
     const h=S.round.cur,ride=ridePhone(h),rows=ride.length?ride:whole===true?myRows(h):[myPlayerIdx()];reviewTouch();
     set(()=>{const r=S.round.holes[h];if(!r)return;if(!r.cfts)r.cfts=[0,0,0,0];noteSat(r);rows.forEach(i=>{if(i===myPlayerIdx()||!satRec(r,i,h))r.cfts[i]=-stampAfter(r.cfts[i]);});if(!rows.length||rows.some(i=>actIdx().includes(i)))r.confirmed=false;});
@@ -20625,7 +20778,7 @@ function vHoleNines(){
     const isX=xtra.includes(i), dn=isX?fullDotsOn(i,h):dots(i);
     const net=g!=null?g-dn:null;
     const lk=rowLock(h,i);
-    return `<div class="scorebar ${lk==='mine'?'rowmine':lk==='locked'?'rowlocked':''}">
+    return `<div class="scorebar ${rowCls(h,i,lk)}">
       <div style="min-width:118px"><b>${esc(p.name)}</b>${isX?' <span class="pill" style="background:var(--line);color:var(--ink)">stroke only</span>':''}
         <div class="tiny" style="font-size:15.5px">${dotsHTML(dn)} ${g!=null&&(isX?S.config.lens!=='gross':screenNet())?`net ${net} · `:''}hcp ${fmtIdx(p.index)}${rowNote(rec,h,i)}</div></div>
       ${lk==='locked'
@@ -20658,15 +20811,14 @@ function vHoleNines(){
   }
   const extrasCard=extrasCardHTML(cardIdx(), rec);
   const body=`${roomFullHTML()}${rulesNoticeHTML()}${joinPlayHTML()}${catchUpHTML()}<div class="card">
-    ${parFills(h,act)?`<button class="ghost mb" style="width:100%" onclick="set(()=>prefillNines(${h}))">Everyone to par ${hole.par} — adjust from there</button>`:''}
+    ${editBar(h,holeIn(h))}${parFills(h,act)?`<button class="ghost mb" style="width:100%" onclick="set(()=>prefillNines(${h}))">Everyone to par ${hole.par} — adjust from there</button>`:''}
     ${scoreRows}${gameOn()==='wolf'&&sinceSkip('wolf',h)?sinceNoteHTML('wolf'):''}${teamOffNote(h)}
     </div>${hamCard}${nasCard}${skCard}${bbbCard}${junkCardHTML(rec,h)}${snakeCardHTML(rec,h)}${rabbitCardHTML(rec,h)}${bankerCardHTML(rec,h)}${ctpRow}${extrasCard}${resultNote}
     ${holeIn(h)
-      ?`${isReview()?'':`<button class="big" onclick="nextHole()">${posOf(h)<playOrder().length-1?'Next hole →':'Finish round'}</button>`}
-        <button class="ghost mt" style="width:100%" onclick="unconfirm(true)">Edit this hole</button>`
+      ?`${isReview()?editBtn('mt'):`<button class="big" onclick="nextHole()">${posOf(h)<playOrder().length-1?'Next hole →':'Finish round'}</button>`}`
       :`${confirmBlockHTML(done)}`}`;
   return topbar(`Hole ${h+1} · Par ${hole.par}`,`Handicap ${mySi(h,hole)}${S.share.on?` · ${esc(S.share.code)} ${sockOpen?'●':'○ will sync'}`:''}`,'','hero',`<div style="display:flex;align-items:center;margin-left:auto;gap:12px">${helpChipHTML('score')}${gameBadgeHTML()}</div>`)+`<main>
-    ${reviewBanner()}${runningTotalsCard()}
+    ${reviewBanner()}${roundCardHTML()}
     ${isN?`<div class="ninecard">
       <div style="flex:1;min-width:0"><b>9 points on this hole</b>
         <div class="tiny">${NP()===3?'5 best · 3 middle · 1 worst':'5 · 3 · 1 · 0 — worst walks away empty'}${S.config.nines.blitz?' · ⚡ blitz live':''}</div></div>
@@ -20691,7 +20843,7 @@ function vHoleVegas(){
     const p=S.players[i], g=stagedG(rec,h,i);
     const net=g!=null?g-dots(i):null;
     const lk=rowLock(h,i);
-    return `<div class="scorebar ${lk==='mine'?'rowmine':lk==='locked'?'rowlocked':''}">
+    return `<div class="scorebar ${rowCls(h,i,lk)}">
       <div style="min-width:112px"><b>${esc(p.name)}</b>
         <div class="tiny" style="font-size:15.5px">${dotsHTML(dots(i))} ${g!=null&&S.config.lens!=='gross'?`net ${net} · `:''}hcp ${fmtIdx(p.index)}${rowNote(rec,h,i)}</div></div>
       ${lk==='locked'
@@ -20742,17 +20894,17 @@ function vHoleVegas(){
   }
   const extrasCard=extrasCardHTML([0,1,2,3], rec);
   return topbar(`Hole ${h+1} · Par ${hole.par}`,`Handicap ${mySi(h,hole)}${S.share.on?` · ${esc(S.share.code)} ${sockOpen?'●':'○ will sync'}`:''}`,'','hero',`<div style="display:flex;align-items:center;margin-left:auto;gap:12px">${helpChipHTML('score')}${gameBadgeHTML()}</div>`)+`<main>
-    ${reviewBanner()}${runningTotalsCard()}
+    ${reviewBanner()}${roundCardHTML()}
     <div class="vegascard">
       <div style="flex:1;min-width:0"><b>Vegas — low number wins the difference</b>
-        <div class="tiny">${S.config.vegas.rotate==='six'?`Partners swap twice · `:''}${S.config.vegas.flip?'birdies flip':'no flips'} · ${VL} shown</div></div>
+        <div class="tiny">${S.config.vegas.rotate==='six'?`Partners swap twice · `:''}${S.config.vegas.flip?'birdies flip':'no flips'}</div>
+        <div style="display:flex;gap:8px;margin-top:8px">${lensBtnsHTML(VL)}</div></div>
       <img class="vegas-art" src="${art('/vegas.png')}" alt="" onerror="this.outerHTML='<span style=&quot;font-size:34px&quot;>🎲</span>'">
     </div>
-    ${parFills(h,[0,1,2,3])?`<button class="ghost mb" style="width:100%" onclick="set(()=>prefillNines(${h}))">Everyone to par ${hole.par} — adjust from there</button>`:''}
+    ${editBar(h,rec.confirmed)}${parFills(h,[0,1,2,3])?`<button class="ghost mb" style="width:100%" onclick="set(()=>prefillNines(${h}))">Everyone to par ${hole.par} — adjust from there</button>`:''}
     ${teamBoxes}${teamOffNote(h)}${hamCard}${nasCard}${skCard}${bbbCard}${junkCardHTML(rec,h)}${snakeCardHTML(rec,h)}${rabbitCardHTML(rec,h)}${bankerCardHTML(rec,h)}${ctpRow}${extrasCard}${resultNote}
     ${rec.confirmed
-      ?`${isReview()?'':`<button class="big" onclick="nextHole()">${posOf(h)<playOrder().length-1?'Next hole →':'Finish round'}</button>`}
-        <button class="ghost mt" style="width:100%" onclick="unconfirm(true)">Edit this hole</button>`
+      ?`${isReview()?editBtn('mt'):`<button class="big" onclick="nextHole()">${posOf(h)<playOrder().length-1?'Next hole →':'Finish round'}</button>`}`
       :`${confirmBlockHTML(done)}`}
     ${holeNav}
   </main>`+tabs('hole');
@@ -20772,7 +20924,7 @@ function altTeeHTML(h,rec){
 function rideRowsHTML(h){
   const rec=S.round.holes[h];
   return extraIdx().map(i=>{const p=S.players[i],g=stagedG(rec,h,i),dn=fullDotsOn(i,h),lk=rowLock(h,i);
-    return `<div class="scorebar ${lk==='mine'?'rowmine':lk==='locked'?'rowlocked':''}">
+    return `<div class="scorebar ${rowCls(h,i,lk)}">
       <div style="min-width:118px"><b>${esc(p.name)}</b> <span class="pill" style="background:var(--line);color:var(--ink)">stroke only</span>
         <div class="tiny" style="font-size:15.5px">${dotsHTML(dn)} ${g!=null&&S.config.lens!=='gross'?`net ${g-dn} · `:''}hcp ${fmtIdx(p.index)}</div></div>
       ${lk==='locked'
@@ -20790,7 +20942,7 @@ function vHoleScramble(){
   const holeNav=holeNavHTML();
   const rows=T.map((t,k)=>{
     const g=stagedG(rec,h,capt[k]), d=scrambleDots(k,h), lk=rowLock(h,capt[k]);
-    return `<div class="scorebar ${lk==='mine'?'rowmine':lk==='locked'?'rowlocked':''}">
+    return `<div class="scorebar ${rowCls(h,capt[k],lk)}">
       <div style="min-width:140px"><b>${teamLbl(t)}</b>
         <div class="tiny" style="font-size:15.5px">${dotsHTML(d)} ${g!=null&&S.config.lens!=='gross'?`net ${g-d}`:''}</div></div>
       ${lk==='locked'
@@ -20803,17 +20955,16 @@ function vHoleScramble(){
     </div>`;}).join('');
   const done=capt.every(i=>stagedG(rec,h,i)!=null);
   return topbar(`Hole ${h+1} · Par ${hole.par}`,`Handicap ${mySi(h,hole)}${S.share.on?` · ${esc(S.share.code)} ${sockOpen?'●':'○ will sync'}`:''}`,'','hero',`<div style="display:flex;align-items:center;margin-left:auto;gap:12px">${helpChipHTML('score')}${gameBadgeHTML()}</div>`)+`<main>
-    ${reviewBanner()}${runningTotalsCard()}
+    ${reviewBanner()}${roundCardHTML()}
     <div class="card">
-      <div class="tiny mb">${scrStyle()==='alt'?'One ball per team — partners take turns hitting it.':scrStyle()==='chapman'?'Both drive, swap balls, keep one — then take turns.':T.length>1?'One score per team — everyone plays from the best shot.'
+      ${editBar(h,holeIn(h))}<div class="tiny mb">${scrStyle()==='alt'?'One ball per team — partners take turns hitting it.':scrStyle()==='chapman'?'Both drive, swap balls, keep one — then take turns.':T.length>1?'One score per team — everyone plays from the best shot.'
         :T[0].length===2?'One ball between the two of you — best shot, then play it.':'One ball for the whole group — the official tournament card.'}</div>
       ${altTeeHTML(h,rec)}
       ${capt.some(i=>rec.gross[i]==null)?`<button class="ghost mb" style="width:100%" onclick="set(()=>prefillNines(${h}))">${T.length>1?'Both teams':'Start'} at par ${hole.par} — adjust from there</button>`:''}
       ${rows}${rideRowsHTML(h)}
     </div>
     ${holeIn(h)
-      ?`${isReview()?'':`<button class="big" onclick="nextHole()">${posOf(h)<playOrder().length-1?'Next hole →':'Finish round'}</button>`}
-        <button class="ghost mt" style="width:100%" onclick="unconfirm(true)">Edit this hole</button>`
+      ?`${isReview()?editBtn('mt'):`<button class="big" onclick="nextHole()">${posOf(h)<playOrder().length-1?'Next hole →':'Finish round'}</button>`}`
       :`${confirmBlockHTML(done)}`}
     ${holeNav}
   </main>`+tabs('hole');
@@ -20841,6 +20992,33 @@ function scSegTable(idx,segLabel,extraTot){
     out+=`<tr><td class="nm">${esc(rowName)}</td>`+idx.map(i=>cell(g(i),hs[i].par)).join('')+`<td class="tt">${seg??''}</td>`+totTd+'</tr>';
   });
   return out+'</table></div>';
+}
+function roundCardNine(k){rcPick={h:S.round.cur,k};render();}
+function roundCardTap(e){
+  const c=e.target.closest('td,th'),t=c&&c.closest('table.sc');if(!t)return;
+  const h=t.rows[0].cells[c.cellIndex].getAttribute('data-h');if(h!=null&&+h!==S.round.cur)jumpHole(+h);
+}
+function roundCardHTML(){
+  if(!S.round.started)return '';
+  const hs=S.course.holes,sp=roundSpan(),n=cardN(),R=(a,b)=>Array.from({length:b-a},(_,k)=>a+k),sum=xs=>xs.reduce((a,i)=>a+hs[i].par,0);
+  const base=sp.start<9?0:9,all=n?R(0,n):sp.count===9?R(base,base+9):R(0,18),two=all.length>9;
+  const back=two&&(rcPick&&rcPick.h===S.round.cur?rcPick.k===1:S.round.cur>=9),idx=two?(back?all.slice(9):all.slice(0,9)):all,at=idx.indexOf(S.round.cur);
+  const sc=gameOn()==='scramble',teams=sc?scrambleTeams():[],seats=sc?teams.map(t=>t[0]).concat(extraIdx()):cardIdx();
+  const nm=i=>((S.players[i]&&S.players[i].name)||'').split(' '),lab=i=>{const t=teams.find(x=>x[0]===i);if(t)return teamLbl(t);
+    const w=nm(i);return esc(w[0]+(w[1]&&seats.filter(x=>nm(x)[0]===w[0]).length>1?' '+w[1][0]:''));};
+  const g=(i,h)=>{const r=S.round.holes[h];return r&&r.confirmed&&!(rideOpen(h)&&extraMine(h).includes(i))?r.gross[i]:null;};
+  const tot=(i,xs)=>{const p=xs.filter(h=>g(i,h)!=null);return p.length?{v:p.reduce((a,h)=>a+g(i,h),0),d:p.reduce((a,h)=>a+g(i,h)-hs[h].par,0)}:null;};
+  const rows=seats.map(i=>{const s=two&&tot(i,idx),t=tot(i,all);
+    return `<tr><td class="nm${teams.some(x=>x[0]===i)?' tm':''}">${lab(i)}</td>`+idx.map(h=>scCell(g(i,h),hs[h].par)).join('')
+      +(two?`<td class="tt">${s?s.v:''}</td>`:'')+`<td class="tt tot">${t?`${t.v}<span>${t.d===0?'E':(t.d>0?'+':'')+t.d}</span>`:''}</td></tr>`;}).join('');
+  const seg=(k,l)=>`<button class="ghost ${(k===1)===back?'sel':''}" aria-pressed="${(k===1)===back}" onclick="roundCardNine(${k})">${l}</button>`;
+  const wide=two&&idx.length<9?`calc(112px + (100% - 112px)*${idx.length/9})`:'100%';
+  return `<div class="card rcard" onclick="roundCardTap(event)"><div class="rchead"><h2>Scorecard · gross<span>tap a hole to edit</span></h2>${
+    two?`<div class="rcseg">${seg(0,n?'1–9':'Front 9')}${seg(1,n?'10–'+n:'Back 9')}</div>`:''}</div>
+    <div class="sc-wrap"><table class="sc${two?' two':''}${at>=0?' at'+at:''}" style="width:${wide}"><tr><th class="nm">Hole</th>${
+      idx.map(h=>`<th data-h="${h}">${h+1}</th>`).join('')}${two?`<th>${back?'IN':'OUT'}</th>`:''}<th>TOT</th></tr>
+    <tr class="parrow"><td class="nm">Par</td>${idx.map(h=>`<td>${hs[h].par}</td>`).join('')}${two?`<td>${sum(idx)}</td>`:''}<td>${sum(all)}</td></tr>
+    ${scHcpRow(hs,[...idx,null,...(two?[null]:[])])}${rows}</table></div></div>`;
 }
 function fullScorecardHTML(){
   const sp=roundSpan(),sn=cardN();
@@ -21829,7 +22007,7 @@ function vStandings(){
    }
    return tables;
   };
-  const tables=reviewBanner()+gamePickCardHTML()+stackOrder.map(x=>cardFor(x)).join('');
+  const tables=reviewBanner()+runningTotalsCard()+gamePickCardHTML()+stackOrder.map(x=>cardFor(x)).join('');
   const everyCard=(()=>{try{
     const xs=extraIdx();if(!xs.length)return '';
     const row=i=>{let gr=0,pr=0,st=0,th=0;
