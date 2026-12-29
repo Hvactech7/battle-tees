@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-tHwW49IJM0mNGkEZDi+7fxVKE+fk26n/y58IDJ3Kacc=' 'sha256-Q8JSA/LBXvEFIsj9O0o9nUk85qGNUZcRZyUJBNUI6LY=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-tHwW49IJM0mNGkEZDi+7fxVKE+fk26n/y58IDJ3Kacc=' 'sha256-2DZsRXOUgGvYb7N/EWbOmh2bEh70ItCeZgDC2nq8lA4=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2242,7 +2242,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1798513565';
+const BUILD='1798525521';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -16640,8 +16640,16 @@ async function natBrowse(){
   render();
 }
 const NAT_FILL=new Set(['golf','course','club','country','links','resort','the','at','of','and','gc','cc','g','c','gl']);
-function natWords(q){return String(q||'').toLowerCase().split(/[^a-z0-9]+/).filter(x=>x&&!NAT_FILL.has(x));}
+function natWords(q){return String(q||'').toLowerCase().replace(/['’]/g,'').split(/[^a-z0-9]+/).filter(x=>x&&!NAT_FILL.has(x));}
 function natHas(c,w){const n=' '+c[1].toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' '),st=(c[2]||'').toLowerCase();return w.every(x=>n.includes(' '+x)||x===st);}
+function natCut(list,q){
+  if(!q)return list.slice(0,25);
+  const same=[],as=[],by=[],rest=[],first=[];
+  list.forEach(c=>{const n=c[1].toLowerCase();(n===q?same:n.includes(q)||(c[2]||'').toLowerCase()===q?as:by).push(c);});
+  const E=same.concat(as),k=Math.max(15,25-by.length),keep=new Set(E.slice(0,k).concat(by.slice(0,25-Math.min(k,E.length))));
+  list.forEach(c=>{if(keep.has(c))((myCoords&&c._mi<=60)||same.includes(c)?first:rest).push(c);});
+  return first.concat(rest);
+}
 function natFilter(raw){
   const idx=window.__natIdx||[];
   finder.natQ=raw==null?'':String(raw);
@@ -16652,7 +16660,7 @@ function natFilter(raw){
     list.forEach(c=>{c._mi=kmBetween(myCoords[0],myCoords[1],c[3],c[4])*0.621371;});
     list.sort((a,b)=>a._mi-b._mi);
   }else list.sort((a,b)=>a[1].localeCompare(b[1]));
-  finder.natList=list.slice(0,25);
+  finder.natList=natCut(list,q);
   const live=document.getElementById('natQ');
   if(live){
     const caret=live.selectionStart;
