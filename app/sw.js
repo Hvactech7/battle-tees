@@ -1,7 +1,7 @@
 // Wolf service worker — offline cache + auto-update (stale-while-revalidate).
 // The app loads instantly from cache and refreshes in the background; a new
 // version appears the next time it's opened while online.
-const CACHE = 'battletees-1798532032';
+const CACHE = 'battletees-1798615663';
 // Offline course-map pack: satellite tiles cached cache-first, SURVIVES app
 // updates (excluded from the activate cleanup below).
 const TILES = 'bt-tiles';
@@ -12,6 +12,10 @@ const TILES = 'bt-tiles';
 // CARD_STAMP / GEO_STAMP refreshes re-fetch the same file names and must get the new file whenever there is signal;
 // the saved copy answers only when the network can't. The 846 KB index is cache-first, refreshed behind.
 const COURSES = 'bt-courses';
+// THE HELP PICTURES (Nathan 12/29/2026: "screen shots for the Help section"). A changed picture always gets a new name, so a
+// saved one is never out of date: it comes straight from the phone, in a cache of its own that an update doesn't wipe. The
+// app saves them once while there is signal (gpSave in index.html) and takes out the ones it no longer shows.
+const HELP = 'bt-help';
 const CORE = ['./', 'index.html', 'manifest.json', '/icon-180.png', '/icon-512.png', '/banner.jpg', '/wolf.png', '/wolfwin.png', '/wolfcage.png', '/nine.png', '/vegas.png', '/quota.png', '/sixes.png', '/umbrella.png', '/hammer.png', '/bbb.png', '/stroke.png', '/stableford.png', '/bestball.png', '/scramble.png', '/nassau.png', '/skins.png'];
 // The map library, vendored. These used to come from unpkg at runtime, so the
 // hole map was a live network dependency ON A GOLF COURSE — and being
@@ -54,7 +58,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== TILES && k !== COURSES).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== TILES && k !== COURSES && k !== HELP).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -129,6 +133,17 @@ self.addEventListener('fetch', (e) => {
       const late = await Promise.race([fresh.catch(() => null), after(isMap ? 6000 : 0)]);
       return late || Response.error();
     })());
+    return;
+  }
+  if (path.startsWith('/app/help/')) {
+    e.respondWith(
+      caches.open(HELP).then((c) =>
+        c.match(req).then((hit) => hit || fetch(req).then(clean).then((r) => {
+          if (r && r.status === 200) c.put(req, r.clone());
+          return r;
+        }))
+      )
+    );
     return;
   }
   const isApp = path === '/app/' || path === '/app/index.html';
