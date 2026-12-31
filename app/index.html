@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1uFaYJZ713n6W9FyIC6dAmaB8b4Fn0UYaw2lKih20LE=' 'sha256-4Vk7SlnY8FRp9jSsjATXAVnD+SPY67GTqkbrGHApEAY=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1uFaYJZ713n6W9FyIC6dAmaB8b4Fn0UYaw2lKih20LE=' 'sha256-j26XKG3pgGIE5W/rRlVQBp9sIQ6h20gOuTfnGsEXKaY=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2377,7 +2377,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1798615662';
+const BUILD='1798758023';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -8568,8 +8568,8 @@ function splinePath(path){
   }
   return out;
 }
-const GEO_STAMP=1798414677086;
-const CARD_STAMP=1798414677086;
+const GEO_STAMP=1798760100000;
+const CARD_STAMP=1798760100000;
 let staleTry=0,staleT=0,geoBusy=false,cardBusy=false;
 function staleNow(){if(S.round&&S.round.started)return;refreshStaleGeo().then(refreshStaleCards);}
 function staleAgain(){
