@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1uFaYJZ713n6W9FyIC6dAmaB8b4Fn0UYaw2lKih20LE=' 'sha256-5TwXJYK1OXzhLJd8IJ5g8pymUWVaH89XaJk3VmJd9Vw=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1uFaYJZ713n6W9FyIC6dAmaB8b4Fn0UYaw2lKih20LE=' 'sha256-xSRJ2TmbIs7Fs8rFl1ExVNcZE1Ud0ESkOkZiC7IclRs=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2377,7 +2377,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1798758748';
+const BUILD='1798827365';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -8568,8 +8568,8 @@ function splinePath(path){
   }
   return out;
 }
-const GEO_STAMP=1798760100000;
-const CARD_STAMP=1798760100000;
+const GEO_STAMP=1798828736813;
+const CARD_STAMP=1798828736813;
 let staleTry=0,staleT=0,geoBusy=false,cardBusy=false;
 function staleNow(){if(S.round&&S.round.started)return;refreshStaleGeo().then(refreshStaleCards);}
 function staleAgain(){
@@ -8676,7 +8676,7 @@ async function refreshStaleGeo(one){
     if(behind)staleAgain();
   }
 }
-function geoHeldIds(){return 'nat10050,nat10065,nat10209,nat10292,nat10295,nat10478,nat10485,nat10555,nat1060,nat10613,nat10646,nat10684,nat10693,nat10818,nat11094,nat11137,nat11160,nat11268,nat11379,nat11444,nat1157,nat11682,nat11765,nat11851,nat12273,nat12374,nat12426,nat12436,nat12474,nat1277,nat1290,nat1343,nat1379,nat1483,nat1701,nat1741,nat1973,nat2070,nat2158,nat2220,nat2250,nat2317,nat2388,nat2460,nat2661,nat2773,nat2840,nat288,nat2897,nat2945,nat3084,nat3104,nat3123,nat3143,nat3311,nat3505,nat3547,nat3589,nat3607,nat3644,nat3645,nat3720,nat3772,nat3832,nat3898,nat3990,nat4069,nat4186,nat4215,nat4361,nat4367,nat4369,nat450,nat4511,nat4637,nat4788,nat4949,nat4953,nat4982,nat5069,nat5109,nat5487,nat549,nat5562,nat5563,nat5703,nat577,nat5967,nat606,nat612,nat6149,nat6162,nat620,nat6226,nat6262,nat6299,nat6389,nat6425,nat6497,nat6700,nat6706,nat6816,nat6900,nat6910,nat6935,nat7005,nat7007,nat714,nat722,nat7235,nat7280,nat7596,nat7693,nat7738,nat7755,nat7774,nat7800,nat7866,nat7881,nat7897,nat8180,nat8239,nat8280,nat8387,nat8397,nat8428,nat8446,nat8459,nat8485,nat8532,nat8584,nat8669,nat8687,nat8726,nat8746,nat8851,nat8879,nat8912,nat8933,nat9329,nat9372,nat9410,nat943,nat9467,nat9492,nat9505,nat9575,nat9676,nat9756,nat9864,nat9985,oga190827e45785,oga42d590befc6f,oga801fab5de427,ogaa6a75f33bee3,ogaa83f7d0c5332,ogad157b3ac2d21,ogafa780c678dd8,oga251354ffb56a';}
+function geoHeldIds(){return 'nat10050,nat10065,nat10209,nat10292,nat10295,nat10478,nat10485,nat10555,nat1060,nat10613,nat10646,nat10684,nat10693,nat10818,nat11094,nat11137,nat11160,nat11268,nat11379,nat11444,nat1157,nat11682,nat11765,nat11851,nat12273,nat12374,nat12426,nat12436,nat12474,nat1277,nat1290,nat1343,nat1379,nat1483,nat1701,nat1741,nat1973,nat2070,nat2158,nat2220,nat2250,nat2317,nat2388,nat2460,nat2661,nat2773,nat2840,nat288,nat2897,nat2945,nat3084,nat3104,nat3123,nat3143,nat3311,nat3505,nat3547,nat3589,nat3607,nat3644,nat3645,nat3720,nat3772,nat3832,nat3898,nat3990,nat4069,nat4186,nat4215,nat4361,nat4367,nat4369,nat450,nat4511,nat4637,nat4788,nat4949,nat4953,nat4982,nat5069,nat5109,nat5487,nat549,nat5562,nat5563,nat5703,nat577,nat5967,nat606,nat612,nat6149,nat6162,nat620,nat6226,nat6262,nat6299,nat6389,nat6425,nat6497,nat6700,nat6706,nat6816,nat6900,nat6910,nat6935,nat7005,nat7007,nat714,nat722,nat7235,nat7280,nat7596,nat7693,nat7738,nat7755,nat7774,nat7800,nat7866,nat7881,nat7897,nat8180,nat8239,nat8280,nat8387,nat8397,nat8428,nat8446,nat8459,nat8485,nat8532,nat8584,nat8669,nat8687,nat8726,nat8746,nat8851,nat8879,nat8912,nat8933,nat9329,nat9372,nat9410,nat943,nat9467,nat9492,nat9505,nat9575,nat9676,nat9756,nat9864,nat9985,oga190827e45785,oga42d590befc6f,oga801fab5de427,ogaa6a75f33bee3,ogaa83f7d0c5332,ogad157b3ac2d21,ogafa780c678dd8,oga251354ffb56a,nat8837,ogacb9051771f72,nat7295,nat9230,nat1432,ogaa5b56f59b298,nat12162,natm695956658,nat2596,nat11999,nat2943,nat3197,oga8a10fe8b6932,nat11986';}
 const GEO_HELD=new Set(geoHeldIds().split(','));
 const HOSTED_GEO={'darkhorse':'/geo/nat/ca/10762.json?v=2','rancho-solano':'/geo/rancho-solano.json?v=4','lake-chabot':'/geo/lake-chabot.json?v=1','paradise-valley':'/geo/paradise-valley.json?v=2','teal-bend':'/geo/teal-bend.json?v=1','hiddenbrooke':'/geo/hiddenbrooke.json?v=1','green-valley':'/geo/green-valley.json?v=1','silverado-north':'/geo/silverado-north.json?v=2','davis':'/geo/davis.json?v=1','el-macero':'/geo/el-macero.json?v=1','wildhorse':'/geo/wildhorse.json?v=1','wild-wings':'/geo/wild-wings.json?v=2','diablo-creek':'/geo/diablo-creek.json?v=1','bartley-cavanaugh':'/geo/bartley-cavanaugh.json?v=1','yocha-dehe':'/geo/yocha-dehe.json?v=1','franklin-canyon':'/geo/franklin-canyon.json?v=1','boundary-oak':'/geo/boundary-oak.json?v=1','cypress-lakes':'/geo/cypress-lakes.json?v=1','stonetree':'/geo/stonetree.json?v=2','tilden-park':'/geo/tilden-park.json?v=2','valley-hi':'/geo/valley-hi.json?v=2'};
 const SAT_URL='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false';
@@ -10563,7 +10563,6 @@ const HOSTED_GREENS={'darkhorse':'/geo/greens/darkhorse.json',
   'nat9202':'/geo/greens/nat9202.json?v=2',
   'nat4580':'/geo/greens/nat4580.json',
   'nat1341':'/geo/greens/nat1341.json?v=2',
-  'nat9230':'/geo/greens/nat9230.json',
   'nat8803':'/geo/greens/nat8803.json',
   'nat8805':'/geo/greens/nat8805.json',
   'nat10283':'/geo/greens/nat10283.json',
