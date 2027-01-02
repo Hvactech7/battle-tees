@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1uFaYJZ713n6W9FyIC6dAmaB8b4Fn0UYaw2lKih20LE=' 'sha256-9AQo4aoP70kWHwW4MD9XsdVvvI5ZfxSlxAH58qxG9F0=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1uFaYJZ713n6W9FyIC6dAmaB8b4Fn0UYaw2lKih20LE=' 'sha256-PUtj6exAOm5BEpJQ6974yLaWs+8mJB9Zxsgu0Ro57Gc=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2377,7 +2377,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1798856135';
+const BUILD='1798868020';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -4611,7 +4611,7 @@ function bfBroadcastStart(){
     if(!S.config.bf||!S.config.bf.broadcast)return;
     if(!S.round.started||gpsOnly())return;
     if(!S.share.on)openSoloRoom();
-    const pids=[...new Set(actIdx().map(i=>S.players[i]).filter(p=>p&&p.pid).map(p=>p.pid))];
+    const pids=bfCardPids();
     const names=[...new Set(actIdx().map(i=>S.players[i]).filter(p=>p&&p.name).map(p=>p.name.trim()))];
     const startedAt=S.round.startedAt||null;
     if(S.round._bfTry&&Date.now()-S.round._bfTry<8000)return;
@@ -4621,13 +4621,15 @@ function bfBroadcastStart(){
       course:S.course.name,game:gameName(S.round.game),pids,names,
       startedAt}).then(r=>{
         if(!S.round.started||S.round.startedAt!==startedAt)return;
-        S.round._bfSent=true;S.round._bfTry=0;save();
+        S.round._bfSent=true;S.round._bfWho=pids;S.round._bfTry=0;save();
       }).catch(()=>{try{if(S.round.started)S.round._bfTry=0;}catch(e){}});
   }catch(e){}
 }
+function bfCardPids(){return [...new Set(actIdx().map(i=>S.players[i]).filter(p=>p&&p.pid).map(p=>p.pid))];}
+function bfTold(){const r=S.round;return !!r._bfSent&&(!Array.isArray(r._bfWho)||bfCardPids().every(p=>r._bfWho.includes(p)));}
 function bfReannounce(){
   try{
-    if(!S.round.started||S.round._bfSent||!S.round._bfLive||isReview())return;
+    if(!S.round.started||bfTold()||!S.round._bfLive||isReview())return;
     setTimeout(bfBroadcastStart,400);
   }catch(e){}
 }
@@ -13538,6 +13540,8 @@ const FAQ=[
    'Settings › <b>⚔️ Battlefield</b>. <b>Announce my rounds</b>: two holes into a round, your Battle friends get a watch link and the round goes on the Community Battlefield. <b>Email me when friends play</b>: you get the “Battlefield is set” email when someone who has you on their players list tees off. One email per round, from Battle Tees, never from a personal address. It goes to the email on your profile; if that address isn’t confirmed yet, the email has a link to confirm it. <b>Notify me when friends play</b> (iPhone and Android apps): the same news as a notification on your phone — it starts on, and your phone asks to allow notifications the first time you open the app.'],
   ['Reactions and comments',
    'On the Battlefield, every golfer’s row and the round as a whole have <b>+ React</b> and <b>Comment</b>. You get one reaction on each — tap another to switch, tap yours to take it back — and tapping a reaction shows who sent it. Comments run up to 140 characters; tap <b>Reply</b> to answer someone. When a friend reacts to or comments on your round it pops up on your screen (during a round, it waits until the hole is scored) and stays until you tap <b>GOT IT</b> or <b>REPLY</b>. Turn them off in Settings › <b>⚔️ Battlefield</b> › <b>Reaction pop-ups</b> and <b>Reaction emails</b>.'],
+  ['Who sees reactions, comments and messages',
+   'Reactions are for everyone: if a round is on your Battlefield, you see every reaction in it, and a tap on one shows who sent it. Comments under <b>THE WHOLE GROUP</b> are too: the golfers in the round and all of their Battle friends can read them. A <b>🔒 Message</b> on a golfer’s row is private: only the two of you see it. A photo sent to the group goes to your own Battle friends only.'],
   ['Report or block someone',
    'Tap ⋯ on a comment. <b>Report</b> hides it for you and sends it to us to review. <b>Block</b> means you and that golfer won’t see each other’s comments; <b>Unblock</b> sits under the comments if you change your mind. Your own comments, and comments on your own row, have <b>Delete</b>.'],
   ['Who counts as a friend',
@@ -14488,24 +14492,31 @@ function bfPillTap(code,t,icon){
   bfSay[c]=`<b>${BF_ICON_NAME[icon]||''}</b> on ${bfWhoFor(c,tt)}: ${names.map(esc).join(', ')}`;render();
 }
 const BF_SOC_WAIT=3000;
+const BF_SOC_N=60;
 function bfSocCache(){try{return JSON.parse(localStorage.getItem('btBfSoc')||'{}')||{};}catch(e){return {};}}
 function bfSocLoad(list,ready){
   let done=false;const go=()=>{if(done)return;done=true;try{ready&&ready();}catch(e){}};
   try{
     list=list||bfList;
     if(!myPid()||previewSandboxed()||!Array.isArray(list))return go();
-    const codes=list.map(e=>e.code).filter(Boolean).slice(0,60);if(!codes.length)return go();
+    const every=list.map(e=>e.code).filter(Boolean).slice(0,200),codes=every.slice(0,BF_SOC_N);if(!codes.length)return go();
     const kept=bfSocCache();
-    if(ready){codes.forEach(c=>{if(kept[c]&&!bfSoc[c])bfSoc[c]=kept[c];});
+    if(ready){every.forEach(c=>{if(kept[c]&&!bfSoc[c])bfSoc[c]=kept[c];});
       if(codes.every(c=>bfSoc[c]))go();else setTimeout(go,BF_SOC_WAIT);}
-    relayBattle({op:'social',pid:myPid(),codes}).then(r=>{
-      if(r&&r.ok){bfSoc=r.soc||{};
-        try{const k=bfSocCache();codes.forEach(c=>{if(bfSoc[c])k[c]=bfSoc[c];else delete k[c];});
+    const ask=(part,at)=>relayBattle({op:'social',pid:myPid(),codes:part}).then(r=>{
+      if(r&&r.ok){
+        const got=r.soc||{},next={};
+        every.forEach(c=>{const o=part.includes(c)?got[c]:bfSoc[c];if(o)next[c]=o;});
+        bfSoc=next;
+        try{const k=bfSocCache();part.forEach(c=>{if(got[c])k[c]=got[c];else delete k[c];});
           const keys=Object.keys(k);if(keys.length>200)keys.slice(0,keys.length-200).forEach(x=>delete k[x]);
           localStorage.setItem('btBfSoc',JSON.stringify(k));}catch(e){}
-        if(done){if(S.screen==='bfield')render();}else go();}
+        if(done){if(S.screen==='bfield')render();}else go();
+        const more=every.slice(at+BF_SOC_N,at+2*BF_SOC_N);
+        if(more.length&&S.screen==='bfield')return ask(more,at+BF_SOC_N);}
       else go();
-    }).catch(go);
+    });
+    ask(codes,0).catch(go);
   }catch(e){go();}
 }
 function bfSocBump(code,t,d){const o=bfSoc[code];if(!o)return;o.n=o.n||{};o.n[t]=Math.max(0,(o.n[t]||0)+d);if(S.screen==='bfield')render();}
@@ -14701,7 +14712,7 @@ function openBfComments(code,t,rp){
   const who=rp?esc(rp.replyName||'them'):t==='round'?'the whole group':bfWhoFor(code,t);
   const priv=bfPrivT(t),own=t===myPid();
   const title=priv?(rp?'🔒 Reply':own?'🔒 Messages to you':'🔒 You and '+who):(rp?'Reply':'Comments');
-  const sub=priv?(rp?'to '+who+' · only you two see it':own?'only you and each sender see these':'only you two see these'):(rp?'to '+who:who);
+  const sub=priv?(rp?'to '+who+' · only you two see it':own?'only you and each sender see these':'only you two see these'):(rp?'to '+who:t==='round'?'Battle friends see these':who);
   const d=document.createElement('div');
   d.className='vfWrap';d.id='bfcm';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','bfcmT');
   d.onclick=ev=>{if(ev.target===d)closeBfComments();};
@@ -14822,12 +14833,12 @@ function bfCamOk(){try{const ok=!!(S.round&&S.round.started&&!isReview()&&!gpsOn
 const bfLinked={};
 function bfLinkRound(){
   try{const code=S.share&&S.share.code,me=myPid();if(!code||!me)return;
-    const was=bfLinked[code];if(was==='done'||(was&&Date.now()-was<15000))return;
     const pids=[...new Set(actIdx().map(i=>S.players[i]).filter(p=>p&&p.pid&&p.pid!==me).map(p=>p.pid))];if(!pids.length)return;
-    bfLinked[code]=Date.now();
+    const k=code+'|'+pids.slice().sort().join('+'),was=bfLinked[k];if(was==='done'||(was&&Date.now()-was<15000))return;
+    bfLinked[k]=Date.now();
     relayBattle({op:'friends',pid:me,link:pids}).then(r=>{
       const f=(r&&r.friends)||{};
-      if(r&&r.ok&&pids.every(p=>f[p]&&(f[p].friend||f[p].off)))bfLinked[code]='done';
+      if(r&&r.ok&&pids.every(p=>f[p]&&(f[p].friend||f[p].off)))bfLinked[k]='done';
       else if((bfLinked._n=(bfLinked._n||0)+1)<=8)setTimeout(bfLinkRound,16000);
       if(r&&r.ok){friendMap=f;}
     }).catch(()=>{});
@@ -20376,7 +20387,7 @@ function maybeBroadcastRound(){
 }
 function bfAnnounceCheck(){
   try{
-    if(!S.round.started||S.round._bfSent||isReview()||gpsOnly())return;
+    if(!S.round.started||bfTold()||isReview()||gpsOnly())return;
     const fb=S.share&&S.share.on&&!S.share.creator;
     if(bfScoredHoles()<BF_MIN_HOLES)return;
     if(fb){
