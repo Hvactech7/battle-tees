@@ -102,7 +102,7 @@ h1,h2,h3,.disp{font-family:var(--disp);margin:0;letter-spacing:.5px}
 @keyframes slide{to{transform:translateX(-50%)}}
 
 /* ===== SCATTERED FEATURES: alternating, offset, never a grid ===== */
-.stage{padding:110px 0;position:relative}
+.stage{padding:110px 0;position:relative;overflow-x:clip}
 .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.16;pointer-events:none}
 .b1{width:520px;height:520px;background:var(--elec);top:4%;left:-14%}
 .b2{width:460px;height:460px;background:var(--ember);top:48%;right:-12%}
@@ -482,20 +482,20 @@ th{color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:upperca
     <div class="windhead rv"><span class=kick style="margin-bottom:16px">PREMIUM FEATURE</span><div class=eye>On your wrist</div>
       <h2>Leave the phone <em>in the cart</em></h2>
       <div class=windsub>On Apple Watch <em>and</em> Android watches.</div>
-      <p>The hole on your wrist: the yardage to the middle, and to any spot you tap. Track It, the wind and the green read. Score the hole with a tap, and step back with the arrows if you score the wrong one. Your friends' reactions pop up as they land. The Apple Watch app comes with the iPhone app, and Wear OS watches pair with the Android app. The watch apps are a Premium feature, free while Battle Tees is in beta.</p></div>
+      <p>The hole on your wrist: the yardage to the middle, and to any spot you tap. Track It, the wind and the green read, and a round button that turns the green so you can see it from any side. Score the hole with a tap, make your Wolf pick, and step back with the arrows if you score the wrong one. Your friends' reactions pop up as they land. The Apple Watch app comes with the iPhone app, and Wear OS watches pair with the Android app. The watch apps are a Premium feature, free while Battle Tees is in beta.</p></div>
     <div class="wlabel rv">Apple Watch</div>
     <div class="windstrip watches rv">
-      <div class=watch><img src="/assets/watch-map-v3.jpg" alt="Battle Tees on an Apple Watch: Rancho Solano hole 1, par 5, drawn map with a dashed line to an aim dot — 153 yards to the dot, 118 more to the green — 271 to the middle, a 7 mph wind chip, Track It and a flag button"><div class=pcap><i>HOLE 1</i> · 153 to the dot · 118 to go</div></div>
-      <div class=watch><img src="/assets/watch-score-v3.jpg" alt="Apple Watch Score page for hole 1, par 5: arrows to change holes, Wolf Nate and Greg, minus and plus around a score of 5, and Confirm"><div class=pcap><i>SCORE IT</i> · tap, confirm, next hole</div></div>
-      <div class=watch><img src="/assets/watch-green-v3.jpg" alt="Apple Watch green read for hole 1: falls back-right to front-left, 33 inch drop, a heat map of the slope with white arrows down the fall line"><div class=pcap><i>THE GREEN</i> · falls back-right · 33″ drop</div></div>
-      <div class=watch><img src="/assets/watch-react-v3.jpg" alt="A reaction pops up on the Apple Watch over the map: a flame, Greg · On Fire, Reacted to your round, Got it"><div class=pcap><i>ON FIRE</i> · Greg reacted to your round</div></div>
+      <div class=watch><img src="/assets/watch-map-v4.jpg" alt="Battle Tees on an Apple Watch: Rancho Solano hole 1, par 5, drawn map with a dashed line to an aim dot — 153 yards to the dot, 118 more to the green — 271 to the middle, a 7 mph wind chip, Track It and a flag button"><div class=pcap><i>HOLE 1</i> · 153 to the dot · 118 to go</div></div>
+      <div class=watch><img src="/assets/watch-score-v4.jpg" alt="Apple Watch Score page for hole 1, par 5: arrows to change holes, Wolf Nate and Greg, minus and plus around a score of 5, FW and GIR, and Confirm"><div class=pcap><i>SCORE IT</i> · tap, confirm, next hole</div></div>
+      <div class=watch><img src="/assets/watch-green-v4.jpg" alt="Apple Watch green read for hole 1, turned: falls back-right to front-left, 33 inch drop, a heat map of the slope with white arrows down the fall line, Front and Back marked, a round turn button and Reset view"><div class=pcap><i>THE GREEN</i> · turn it any way</div></div>
+      <div class=watch><img src="/assets/watch-react-v4.jpg" alt="A reaction pops up on the Apple Watch over the map: a flame, Greg · On Fire, Reacted to your round, Got it"><div class=pcap><i>ON FIRE</i> · Greg reacted to your round</div></div>
     </div>
     <div class="wlabel rv">Android · Wear OS</div>
     <div class="windstrip watches round rv">
-      <div class=watch><img src="/assets/wear-map-v3.jpg" alt="Battle Tees on a round Wear OS watch: Rancho Solano hole 1, par 5, with hole arrows, a dashed line to a tapped aim dot — 159 yards to the dot, 112 more to the green — 271 to the middle, a 7 mph wind chip, Track It, elevation and flag buttons"><div class=pcap><i>HOLE 1</i> · 159 to the dot · 112 to go</div></div>
-      <div class=watch><img src="/assets/wear-score-v3.jpg" alt="Wear OS Score page: Hole 1, par 5 with arrows, Wolf Nate and Greg, minus and plus around a score of 5, Confirm, FW and GIR chips and a Games menu"><div class=pcap><i>SCORE IT</i> · FW, GIR and your games</div></div>
-      <div class=watch><img src="/assets/wear-green-v3.jpg" alt="Wear OS green read for hole 1: falls back-right to front-left, 33 inch drop, the slope heat map with white arrows, seen from the fairway"><div class=pcap><i>THE GREEN</i> · falls back-right · 33″ drop</div></div>
-      <div class=watch><img src="/assets/wear-react-v3.jpg" alt="A reaction fills the Wear OS watch face: a flame, Greg, On Fire, Reacted to your round, Got it, plus one more"><div class=pcap><i>ON FIRE</i> · Greg reacted to your round</div></div>
+      <div class=watch><img src="/assets/wear-map-v4.jpg" alt="Battle Tees on a round Wear OS watch: Rancho Solano hole 1, par 5, with hole arrows, a dashed line to a tapped aim dot — 161 yards to the dot, 110 more to the green — 271 to the middle, a 7 mph wind chip, Track It, elevation and flag buttons"><div class=pcap><i>HOLE 1</i> · 161 to the dot · 110 to go</div></div>
+      <div class=watch><img src="/assets/wear-score-v4.jpg" alt="Wear OS Score page: Hole 1, par 5 with arrows, Wolf Nate and Greg, minus and plus around a score of 5, Confirm, FW and GIR chips and a Games menu"><div class=pcap><i>SCORE IT</i> · FW, GIR and your games</div></div>
+      <div class=watch><img src="/assets/wear-green-v4.jpg" alt="Wear OS green read for hole 1, turned: falls back-right to front-left, 33 inch drop, the slope heat map with white arrows, Front and Back marked, a round turn button and Reset view"><div class=pcap><i>THE GREEN</i> · turn it any way</div></div>
+      <div class=watch><img src="/assets/wear-react-v4.jpg" alt="A reaction fills the Wear OS watch face: a flame, Greg, On Fire, Reacted to your round, Got it, plus one more"><div class=pcap><i>ON FIRE</i> · Greg reacted to your round</div></div>
     </div>
   </div>
 </div>
