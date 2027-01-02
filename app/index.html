@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1uFaYJZ713n6W9FyIC6dAmaB8b4Fn0UYaw2lKih20LE=' 'sha256-7TkJH557zmNh7A4exp9LQwDWi7pBaLFtcTJyCQRBA58=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1uFaYJZ713n6W9FyIC6dAmaB8b4Fn0UYaw2lKih20LE=' 'sha256-PhLCt42RGPQm9Gqpv5bKxkYYdorKiDppGezSUfYZzRg=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2377,7 +2377,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1798828866';
+const BUILD='1798855887';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -3118,7 +3118,7 @@ function stampChanges(){
     else{const hh=S.round.holes[+k.slice(1)];hh._ts=stampAfter(hh._ts);}
   });
 }
-const ROW_OWN=['tee','index','track','photo','ended','name','rules','own'];
+const ROW_OWN=['tee','index','track','photo','ended','name','rules','own','teeAuto'];
 function erasedIn(v){
   const pl=v&&v.players;if(!Array.isArray(pl)||!S.round||!S.round.started||!pl.some(q=>q&&q.erased))return;
   const ids=new Set(),nm=new Map();
@@ -3809,7 +3809,7 @@ function claimMySlot(steal){
     if(match&&p.ownerDev!==devId()&&(steal||!p.ownerDev)){takeSeat(p);changed=true;}
     if(!match&&p.ownerDev===devId()){delete p.ownerDev;changed=true;}
     if(match&&p.ownerDev===devId()&&S.me.index!=null&&+p.index!==+S.me.index&&!isReview()&&!S.round.myEndedAt&&!hcpSeatSet(pi)){p.index=+S.me.index;p.rts=stampAfter(p.rts);changed=true;}
-    if(match&&p.ownerDev===devId()&&S.round.myTee&&p.tee!==S.round.myTee&&!isReview()&&!S.round.myEndedAt){p.tee=S.round.myTee;p.rts=stampAfter(p.rts);changed=true;}
+    if(match&&p.ownerDev===devId()&&S.round.myTee&&p.tee!==S.round.myTee&&!isReview()&&!S.round.myEndedAt){p.tee=S.round.myTee;delete p.teeAuto;p.rts=stampAfter(p.rts);changed=true;}
     if(match&&p.ownerDev===devId()&&(+p.rules||0)!==rulesVer()&&!isReview()&&!S.round.myEndedAt){p.rules=rulesVer();p.rts=stampAfter(p.rts);changed=true;}
     {const nm=((S.me&&S.me.name)||'').trim();
      if(match&&p.ownerDev===devId()&&nm&&p.name!==nm&&!isReview()&&!S.round.myEndedAt
@@ -4075,7 +4075,7 @@ function captureJoinCarry(){
         const stats={};Object.keys(r.stats||{}).forEach(k=>{const a=r.stats[k];if(Array.isArray(a)&&a[i])stats[k]=a[i];});
         mh.push({i:j,gross:+g,gts:(r.gts||[])[i]||0,sts:(r.sts||[])[i]||0,cfts:(r.cfts||[])[i]||0,confirmed:!!r.confirmed,stats});
       });
-      mates.push({name:p.name,index:p.index,pid:p.pid||null,libId:p.libId||null,tee:p.tee||null,holes:mh,stage:tapped(i)});
+      mates.push({name:p.name,index:p.index,pid:p.pid||null,libId:p.libId||null,tee:p.tee||null,auto:!!p.teeAuto,holes:mh,stage:tapped(i)});
     });
     if(!holes.length&&!mates.some(m=>m.holes.length))return null;
     const real=(S.players||[]).filter(isRealPl).length;
@@ -4122,7 +4122,7 @@ function applyJoinCarry(){
       const pl=S.players[slot];
       pl.name=mt.name;pl.index=mt.index;pl.chOverride=null;delete pl.nearby;delete pl.ownerDev;delete pl.libId;
       if(mt.pid)pl.pid=mt.pid;if(mt.libId)pl.libId=mt.libId;
-      if(mt.tee&&S.course.teeSets.some(t=>t.id===mt.tee))pl.tee=mt.tee;
+      if(mt.tee&&S.course.teeSets.some(t=>t.id===mt.tee)){pl.tee=mt.tee;if(mt.auto)pl.teeAuto=1;else delete pl.teeAuto;}
       pl.scorer=devId();
       try{syncGroupCounts();}catch(e){}
       S.shareMetaTs=stampAfter(S.shareMetaTs);
@@ -4560,7 +4560,7 @@ function seatOnline(pl,n,j){
   if(n.pid)pl.pid=n.pid;else delete pl.pid;
   const tn=(n.near&&n.tee)||(lib&&lib.teeName)||'';
   const t=tn&&S.course.teeSets.find(ts=>ts.name.toLowerCase()===String(tn).toLowerCase());
-  if(t)pl.tee=t.id;
+  if(t){pl.tee=t.id;delete pl.teeAuto;}else seatTee(pl);
   return ix!=null;
 }
 const idxAsked=p=>!!(p&&p.idxAsk&&p.nearby&&!p.ownerDev);
@@ -5573,7 +5573,7 @@ function addManualPlayer(){
   if(!name)return;
   if(nameGuard(name)){if(n)n.style.borderColor='var(--red)';return;}
   addingPlayer=false;addPrefill=null;
-  set(()=>{upsertLib({name,index:parseIdx(x&&x.value,savedIdx(name,10)),tee:S.players[0]&&!savedByName(name)?S.players[0].tee:undefined,libId:null});});
+  set(()=>{upsertLib({name,index:parseIdx(x&&x.value,savedIdx(name,10)),libId:null});});
 }
 function lobbyConnect(){
   if(previewSandboxed())return;
@@ -8568,8 +8568,8 @@ function splinePath(path){
   }
   return out;
 }
-const GEO_STAMP=1798828736813;
-const CARD_STAMP=1798828736813;
+const GEO_STAMP=1798857383884;
+const CARD_STAMP=1798857383884;
 let staleTry=0,staleT=0,geoBusy=false,cardBusy=false;
 function staleNow(){if(S.round&&S.round.started)return;refreshStaleGeo().then(refreshStaleCards);}
 function staleAgain(){
@@ -8583,6 +8583,15 @@ async function refreshStaleCards(){
     if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
     if(S.round&&S.round.started&&!isReview())return;
     let changed=0;
+    const standIn=ts=>(ts||[]).length===1&&!!ts[0]&&(ts[0].id==='na-def'||ts[0].id==='t0');
+    const isLoaded=c=>!!(S.course&&S.course.id===c.id)&&!S.revCourse;
+    const teeKey=x=>String((x&&x.name)||'').trim().toLowerCase();
+    const goesOn=(id,old,t)=>{const o=old.find(x=>x&&x.id===id);return o&&(t.find(x=>x.id===id)||(teeKey(o)&&t.find(x=>teeKey(x)===teeKey(o))))||null;};
+    const teesHold=(c,t)=>{
+      const old=(c.teeSets||[]).filter(Boolean);
+      const inUse=isLoaded(c)&&!standIn(old)?(S.players||[]).map(p=>p&&p.tee).filter(id=>id&&old.some(x=>x.id===id)):[];
+      return !!t.length&&inUse.every(id=>goesOn(id,old,t));
+    };
     for(const c0 of (S.courses||[]).slice()){
       if(!c0||!c0.id||(c0._cardRev||0)>=CARD_STAMP)continue;
       if(!/^(nat|oga)/.test(String(c0.id)))continue;
@@ -8600,6 +8609,19 @@ async function refreshStaleCards(){
       if(rec&&Array.isArray(rec.holes)&&rec.holes.length&&!(c.holes||[]).length){
         c.holes=rec.holes.map(h=>({par:h.par,si:h.si}));
         if(!c.teeEdit&&Array.isArray(rec.teeSets))c.teeSets=rec.teeSets.map(x=>Object.assign({id:x.id,name:x.name,rating:x.rating,slope:x.slope,yds:x.yds||null},x.par?{par:x.par}:{},Array.isArray(x.si)?{si:x.si.slice()}:{}));
+        normalizeNine(c);
+      }
+      let nine=false,seat=false;
+      if(rec&&Array.isArray(rec.holes)&&(c.holes||[]).length===18&&!cardN(c)){
+        nine=rec.holes.length===9;
+        if(nine){rec.teeSets=recTees(rec);normalizeNine(rec);}
+        if(rec.holes.length===18&&(nine?!c.loop9:c.nineCard)){
+          const t=recTees(rec),bare=!t.length&&(c.teeSets||[]).every(x=>x&&x.id==='na-def');
+          if(c.teeEdit||c.holes.some(h=>h&&(h.siOk||(h.parOk&&!h.parSrc)))||!(bare||teesHold(c,t)))continue;
+          (S.history||[]).forEach(e=>{if(e&&e.courseId===c.id&&!((e.courseSnap||{}).holes||[]).length){const s=clone(c);delete s.geo;e.courseSnap=s;}});
+          c.holes=rec.holes.map(h=>Object.assign({},h));delete c.loop9;delete c.nineCard;
+        }
+        if(nine){c.loop9=true;c.nineCard=true;}
       }
       if(rec&&Array.isArray(rec.holes)&&rec.holes.length&&normalizeShort({holes:rec.holes.slice()}).nHoles&&!cardN(c)
         &&(c.holes||[]).length===18&&!(c.holes||[]).some(h=>h&&(h.parOk||h.siOk))){
@@ -8608,17 +8630,21 @@ async function refreshStaleCards(){
       if(!rec||!Array.isArray(rec.holes)||rec.holes.length!==(cardN(c)||(c.holes||[]).length))continue;
       (cardN(c)?cardHoles(c):(c.holes||[])).forEach((hd,i)=>{
         const fresh=rec.holes[i]||{};
-        if(!hd.parOk&&fresh.par){hd.par=fresh.par;if(fresh.parOk){hd.parOk=true;hd.parSrc=fresh.parSrc||'card';}}
+        if(!(hd.parOk&&!hd.parSrc)&&fresh.par){hd.par=fresh.par;if(fresh.parOk){hd.parOk=true;hd.parSrc=fresh.parSrc||'card';}else{delete hd.parOk;delete hd.parSrc;}}
         if(!hd.parOk){if(fresh.parDoubt)hd.parDoubt=true;else delete hd.parDoubt;}else delete hd.parDoubt;
         if(!hd.siOk&&fresh.si){hd.si=fresh.si;if(fresh.siSrc)hd.siSrc=fresh.siSrc;}
       });
       if(!c.teeEdit&&Array.isArray(rec.teeSets)){
-        const t=recTees(rec);
-        const mine=!!(S.course&&S.course.id===c.id)&&!S.revCourse;
-        const inUse=mine?(S.players||[]).map(p=>p&&p.tee).filter(Boolean):[];
-        if(t.length&&inUse.every(id=>t.some(x=>x.id===id))){
+        const t=nine?rec.teeSets:recTees(rec);
+        if(teesHold(c,t)){
           t.forEach(x=>{const o=(c.teeSets||[]).find(y=>y&&y.id===x.id&&y.n9&&+y.rating===+x.rating&&+y.slope===+x.slope);if(o)x.n9=o.n9;});
           if(t.some(x=>x&&+x.rating>0&&+x.slope>0&&!x.n9))delete c.n9at;
+          const old=c.teeSets||[],real=standIn(old)&&!standIn(t),mv=id=>{const x=goesOn(id,old,t);return x?x.id:id;};
+          if(isLoaded(c))(S.players||[]).forEach(p=>{
+            if(!p||!p.tee)return;
+            if(real&&p.tee===old[0].id){p.tee=null;seat=true;}else p.tee=mv(p.tee);
+          });
+          (S.playerLib||[]).forEach(e=>{const by=e&&e.teeByCourse;if(by&&by[c.id])by[c.id]=mv(by[c.id]);});
           c.teeSets=t;
         }
       }
@@ -8637,6 +8663,7 @@ async function refreshStaleCards(){
         const keepGeo=S.course.geo;
         S.course=clone(c);
         if(keepGeo&&!S.course.geo&&!newMap)S.course.geo=keepGeo;
+        if(seat)applyTeePrefs();
       }
       const cp=coursePreview;
       if(cp&&cp.keep&&cp.keep.id===c.id&&!(S.round&&S.round.started)){
@@ -17156,11 +17183,11 @@ async function natUse(id,auto){
       if(i>=0)S.courses[i]=clone(course);
       else{
         const t=sameCourseIdx(course.loc,course.name,course.id);
-        if(t>=0){if(!hold)S.course=clone(S.courses[t]);tombLift('courses',S.courses[t].id);return;}
+        if(t>=0){if(!hold){S.course=clone(S.courses[t]);applyTeePrefs();}tombLift('courses',S.courses[t].id);return;}
         S.courses.push(clone(course));
       }
       tombLift('courses',course.id);
-      if(!hold)S.course=clone(course);
+      if(!hold){S.course=clone(course);applyTeePrefs();}
     });
     if(!auto)finder={status:'idle',choices:[],error:''};
     if(hold){render();shotToast('Added to Courses. Your round stays on '+S.course.name+'.',3500);return;}
@@ -18413,7 +18440,13 @@ function libTeePref(lib,course){
 function teeForPlayer(lib,course){
   const sets=(course&&course.teeSets)||[];
   if(!sets.length)return null;
-  return libTeePref(lib,course)||sets[Math.min(1,sets.length-1)].id;
+  return libTeePref(lib,course)||startTee(sets).id;
+}
+function startTee(sets){
+  const t=sets[Math.min(1,sets.length-1)];
+  if(!isWomensTee(t.name))return t;
+  const men=sets.filter(x=>!isWomensTee(x.name)),rated=men.filter(x=>+x.rating>0&&+x.slope>0),pool=rated.length?rated:men.length?men:sets;
+  return pool[Math.min(1,pool.length-1)];
 }
 function libOf(pl){
   if(!pl||!S.playerLib)return null;
@@ -18422,11 +18455,23 @@ function libOf(pl){
 }
 function applyTeePrefs(){
   if(!S.course||!S.course.teeSets||!S.course.teeSets.length)return;
-  S.players.forEach(pl=>{
-    if(S.course.teeSets.some(t=>t.id===pl.tee))return;
-    const t=teeForPlayer(libOf(pl),S.course);
-    if(t)pl.tee=t;
-  });
+  const me=S.players[myPlayerIdx()];
+  [me,...S.players.filter(pl=>pl!==me)].forEach(pl=>{if(pl&&!teeHere(pl.tee))seatTee(pl);});
+  followMyTee();
+}
+const teeHere=id=>((S.course&&S.course.teeSets)||[]).some(t=>t.id===id);
+const hostPhone=()=>!(S.share&&S.share.on&&!S.share.creator);
+function seatTee(pl){
+  const sets=(S.course&&S.course.teeSets)||[];if(!sets.length)return;
+  const me=S.players[myPlayerIdx()],own=libTeePref(libOf(pl),S.course);delete pl.teeAuto;
+  if(own){pl.tee=own;return;}
+  if(me&&pl!==me&&isRealPl(pl)&&!pl.ownerDev&&(hostPhone()||pl.scorer===devId())){pl.tee=teeHere(me.tee)?me.tee:startTee(sets).id;pl.teeAuto=1;return;}
+  if(!teeHere(pl.tee))pl.tee=startTee(sets).id;
+}
+function followMyTee(){
+  if((S.round&&S.round.started)||!hostPhone())return;
+  const me=S.players[myPlayerIdx()];if(!me||!teeHere(me.tee))return;
+  S.players.forEach(p=>{if(p&&p!==me&&p.teeAuto&&!p.ownerDev)seatTee(p);});
 }
 function stdTeePicker(libId,cur){
   return `<div class="mt"><div class="tiny">Usual tees</div>
@@ -18449,9 +18494,10 @@ function setStdTee(libId,t){
     }
     S.players.forEach(pl=>{
       if((pl.libId&&pl.libId===libId)||pl.name.trim().toLowerCase()===e.name.trim().toLowerCase()){
-        const id=teeForPlayer(e,S.course);if(id)pl.tee=id;
+        const id=teeForPlayer(e,S.course);if(id){pl.tee=id;delete pl.teeAuto;}
       }
     });
+    followMyTee();
   });
 }
 let teeAsk=null;
@@ -18466,13 +18512,14 @@ function teeAskPick(id){
     const me=S.players[myPlayerIdx()]||S.players[0];
     if(S.round&&S.round.started&&!isReview())S.round.myTee=id;
     if(me){
-      me.tee=id;if(S.share&&S.share.on&&me.ownerDev===devId())me.rts=stampAfter(me.rts);
+      me.tee=id;delete me.teeAuto;if(S.share&&S.share.on&&me.ownerDev===devId())me.rts=stampAfter(me.rts);
       upsertLib({name:me.name,index:me.index,tee:id,libId:me.libId,pid:me.pid});
+      followMyTee();
     }
   });
 }
 function teeAskDone(){
-  try{const d=teeAskDefault();const me=S.players[myPlayerIdx()]||S.players[0];if(d&&me&&me.tee!==d)teeAskPick(d);}catch(e){}
+  try{const d=teeAskDefault();const me=S.players[myPlayerIdx()]||S.players[0];if(d&&me&&(me.tee!==d||(!(S.round&&S.round.started)&&S.players.some(p=>p&&p!==me&&p.teeAuto&&!p.ownerDev&&p.tee!==d))))teeAskPick(d);}catch(e){}
   const fn=teeAsk&&teeAsk.then;teeAsk=null;
   if(fn)fn(); else render();
 }
@@ -18754,7 +18801,7 @@ function upsertLib(p){
   if(!(/\s\d+$/.test(nm)&&nm.replace(/\s\d+$/,'')===e.name))e.name=nm;
   if(e.pid&&S.me&&S.me.pid&&e.pid===S.me.pid&&nm.toLowerCase()!==(S.me.name||'').trim().toLowerCase())delete e.pid;
   e.index=p.index;
-  const _t=(p.tee!=null&&(S.course&&S.course.teeSets||[]).some(t=>t.id===p.tee))?teeOf(p):null;
+  const _t=(p.tee!=null&&!p.teeAuto&&(S.course&&S.course.teeSets||[]).some(t=>t.id===p.tee))?teeOf(p):null;
   if(_t){
     e.teeName=_t.name;
     const _std=stdTeeOf(_t.name);
@@ -18777,8 +18824,7 @@ function loadPlayer(i,libId){
     if(e.pid)p.pid=e.pid;else delete p.pid;
     if(!S.me.name||e.name.trim().toLowerCase()!==S.me.name.trim().toLowerCase())p.scorer=devId();
     else delete p.scorer;
-    const t=S.course.teeSets.find(ts=>ts.name.toLowerCase()===String(e.teeName||'').toLowerCase());
-    if(t)p.tee=t.id;
+    seatTee(p);
   });
 }
 let armDelPlayer=null;
@@ -18835,7 +18881,9 @@ function setPl(i,k,v){set(()=>{
     if(v&&(!S.me.name||v.trim().toLowerCase()!==S.me.name.trim().toLowerCase()))p.scorer=devId();
     else delete p.scorer;
   }
+  if(k==='tee')delete S.players[i].teeAuto;
   if(k==='name'||k==='index'||k==='tee')upsertLib(S.players[i]);
+  if(k==='tee'&&i===myPlayerIdx())followMyTee();
 });}
 function movePl(i){set(()=>{const a=S.players;[a[i-1],a[i]]=[a[i],a[i-1]];});}
 let orderAsk=false;
@@ -19175,7 +19223,7 @@ function setSpan(count,start){set(()=>{S.config.span={count,start};});}
 function saveGroupFromRoster(){
   const nm=(S.config.groupName||'').trim();
   if(!nm||S.players.some(p=>p&&p.erased))return;
-  const members=actIdx().map(i=>({name:S.players[i].name,index:S.players[i].index,tee:S.players[i].tee,pid:S.players[i].pid||undefined})).filter(m=>m.name&&!/^Player \d$/.test(m.name)&&!/^Bench/.test(m.name));
+  const members=actIdx().map(i=>({name:S.players[i].name,index:S.players[i].index,tee:S.players[i].teeAuto?undefined:S.players[i].tee,pid:S.players[i].pid||undefined})).filter(m=>m.name&&!/^Player \d$/.test(m.name)&&!/^Bench/.test(m.name));
   if(members.length<2)return;
   if(!S.groupLib)S.groupLib=[];
   const ex=S.groupLib.find(g2=>g2.name.trim().toLowerCase()===nm.toLowerCase());
@@ -19206,8 +19254,8 @@ function seatMember(pl,m,i){
   pl.name=m.name;pl.index=memberIx(m);pl.chOverride=null;delete pl.nearby;delete pl.ownerDev;delete pl.pid;delete pl.libId;
   try{const lib=(m.pid&&(S.playerLib||[]).find(x=>x&&x.pid===m.pid))||(S.playerLib||[]).find(x=>x&&x.pid&&(x.name||'').trim().toLowerCase()===m.name.trim().toLowerCase());
     if(lib){pl.pid=lib.pid;pl.name=uniqueRosterName(lib.name,i);}}catch(e){}
-  if(m.tee&&S.course.teeSets.some(t=>t.id===m.tee))pl.tee=m.tee;
   pl.scorer=devId();
+  if(m.tee&&S.course.teeSets.some(t=>t.id===m.tee)){pl.tee=m.tee;delete pl.teeAuto;}else seatTee(pl);
   upsertLib(Object.assign({},pl));
 }
 let grpArm='',grpArmT=null;
@@ -19456,9 +19504,9 @@ function addTypedGolfer(){
   const ix=x&&String(x.value).trim();
   set(()=>{const p=S.players[i],sv=savedByName(nm);['pid','libId','ownerDev','idxAsk'].forEach(k=>{delete p[k];});p.name=uniqueRosterName(sv?sv.name:nm,i);delete p.nearby;
     if(!S.me.name||nm.toLowerCase()!==S.me.name.trim().toLowerCase())p.scorer=devId();else delete p.scorer;
-    if(sv&&p.name===sv.name){p.index=savedIdx(nm,p.index);const t=sv.teeName&&((S.course&&S.course.teeSets)||[]).find(ts=>String(ts.name||'').toLowerCase()===String(sv.teeName).toLowerCase());if(t)p.tee=t.id;}
+    if(sv&&p.name===sv.name)p.index=savedIdx(nm,p.index);
     if(ix)p.index=parseIdx(ix,+p.index||0);
-    upsertLib(p);
+    seatTee(p);upsertLib(p);
     try{const e=p.libId&&(S.playerLib||[]).find(x=>x.id===p.libId),mp=(S.me&&S.me.pid)||'';
       if(e&&e.pid&&!p.pid&&e.pid!==mp&&!S.players.some(q=>q!==p&&q&&q.pid===e.pid))p.pid=e.pid;}catch(e){}
     syncGroupCounts();});
