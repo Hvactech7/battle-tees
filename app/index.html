@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1uFaYJZ713n6W9FyIC6dAmaB8b4Fn0UYaw2lKih20LE=' 'sha256-PUtj6exAOm5BEpJQ6974yLaWs+8mJB9Zxsgu0Ro57Gc=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-1uFaYJZ713n6W9FyIC6dAmaB8b4Fn0UYaw2lKih20LE=' 'sha256-3PoqS/WJlbpLUcJaiSYUWMCCbE0QmMdKSZEsZG2hYX0=' 'sha256-79uSLRUH3SESf+LkHGPxuR5ePnvAiW5Wl+C02STXxXY=' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f1522">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -247,7 +247,7 @@
   .bfsay{font-size:15px;line-height:1.4;font-weight:500;color:var(--ink);padding:2px 0 4px}
   .bfsay b{font:700 17px Rajdhani,Inter,sans-serif;color:var(--green-mid)}
   .bfcmCard{display:flex;flex-direction:column;max-height:88dvh}
-  .bfcmCard .vfTitle small{font:600 13px Inter,sans-serif;color:var(--ink3);margin-left:6px}
+  .bfcmCard .vfTitle small{display:block;font:600 13px Inter,sans-serif;color:var(--ink3);margin:2px 0 0}
   .bfcmList{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:60px;max-height:46dvh;margin:6px 0 10px}
   .bfcm{position:relative;background:#141c2a;border:1px solid #2a3448;border-radius:10px;padding:7px 38px 8px 10px;font-size:16.5px;line-height:1.4;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
   .bfcm.mine{border-color:var(--elec-dk);background:#10223a}
@@ -2377,7 +2377,7 @@ var BF_DOCS={},
     bfHeld=new Set(),
     bfDBp=null,
     statMem=[];
-const BUILD='1798868020';
+const BUILD='1798869618';
 const HOLES=18;
 
 function courseTealBend(){return {id:'teal-bend',name:'Teal Bend GC',loc:[38.6972,-121.6173],
@@ -13541,7 +13541,7 @@ const FAQ=[
   ['Reactions and comments',
    'On the Battlefield, every golfer’s row and the round as a whole have <b>+ React</b> and <b>Comment</b>. You get one reaction on each — tap another to switch, tap yours to take it back — and tapping a reaction shows who sent it. Comments run up to 140 characters; tap <b>Reply</b> to answer someone. When a friend reacts to or comments on your round it pops up on your screen (during a round, it waits until the hole is scored) and stays until you tap <b>GOT IT</b> or <b>REPLY</b>. Turn them off in Settings › <b>⚔️ Battlefield</b> › <b>Reaction pop-ups</b> and <b>Reaction emails</b>.'],
   ['Who sees reactions, comments and messages',
-   'Reactions are for everyone: if a round is on your Battlefield, you see every reaction in it, and a tap on one shows who sent it. Comments under <b>THE WHOLE GROUP</b> are too: the golfers in the round and all of their Battle friends can read them. A <b>🔒 Message</b> on a golfer’s row is private: only the two of you see it. A photo sent to the group goes to your own Battle friends only.'],
+   'Reactions are for everyone: if a round is on your Battlefield, you see every reaction in it, and a tap on one shows who sent it. Comments and photos under <b>THE WHOLE GROUP</b> are too: the golfers in the round and all of their Battle friends can see them. A <b>🔒 Message</b> on a golfer’s row is private, photos included: only the two of you see it.'],
   ['Report or block someone',
    'Tap ⋯ on a comment. <b>Report</b> hides it for you and sends it to us to review. <b>Block</b> means you and that golfer won’t see each other’s comments; <b>Unblock</b> sits under the comments if you change your mind. Your own comments, and comments on your own row, have <b>Delete</b>.'],
   ['Who counts as a friend',
@@ -14712,7 +14712,7 @@ function openBfComments(code,t,rp){
   const who=rp?esc(rp.replyName||'them'):t==='round'?'the whole group':bfWhoFor(code,t);
   const priv=bfPrivT(t),own=t===myPid();
   const title=priv?(rp?'🔒 Reply':own?'🔒 Messages to you':'🔒 You and '+who):(rp?'Reply':'Comments');
-  const sub=priv?(rp?'to '+who+' · only you two see it':own?'only you and each sender see these':'only you two see these'):(rp?'to '+who:t==='round'?'Battle friends see these':who);
+  const sub=priv?(rp?'to '+who+' · only you two see it':own?'only you and each sender see these':'only you two see these'):(rp?'to '+who:t==='round'?'everyone’s Battle friends see these':who);
   const d=document.createElement('div');
   d.className='vfWrap';d.id='bfcm';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','bfcmT');
   d.onclick=ev=>{if(ev.target===d)closeBfComments();};
@@ -14859,7 +14859,7 @@ function bfCamOpen(){
     <textarea id="bfcamText" class="bfcmText mt" maxlength="140" rows="2" placeholder="Add a caption (optional)"></textarea>
     <div class="tiny mt">Send to</div>
     <div class="bfcamTo" id="bfcamTo"><button class="ghost sel" data-to="round" onclick="bfCamTo('round')">The whole group</button>${pl.map(p=>`<button class="ghost" data-to="${bfArg(p.pid)}" onclick="bfCamTo('${bfArg(p.pid)}')">🔒 ${esc(p.name)}</button>`).join('')}</div>
-    <div class="tiny">Only Battle friends see it. The photo's location data is removed before it leaves your phone.</div>
+    <div class="tiny">The whole group: everyone’s Battle friends see it. 🔒: only the two of you. The photo's location data is removed before it leaves your phone.</div>
     <div class="bfcmMeta"><span id="bfcamErr" class="bfcmErr"></span></div>
     <div class="bfcmBtns"><button class="ghost" onclick="bfCamClose()">Cancel</button><button class="big" onclick="bfCamSend()">Send</button></div></div>`;
   document.body.appendChild(d);
